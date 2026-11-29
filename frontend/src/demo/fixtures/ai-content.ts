@@ -68,7 +68,7 @@ export const CURRICULA: readonly CurriculumFixture[] = [
     content: {
       summary: 'Desarrollador backend junior con experiencia práctica en Java y Spring Boot adquirida durante una pasantía, con foco en APIs REST bien diseñadas y pruebas automatizadas con JUnit.',
       experience: [
-        { company: 'Soluciones Andinas', position: 'Pasante de Desarrollo Backend', period: 'Jun 2023 – Mar 2024',
+        { company: 'Soluciones Irazú', position: 'Pasante de Desarrollo Backend', period: 'Jun 2023 – Mar 2024',
           description: 'Desarrollo de endpoints REST con Spring Boot, pruebas unitarias con JUnit y soporte a producción.' },
       ],
       education: [{ institution: 'Universidad del Valle Central', degree: 'Ingeniería de Sistemas', period: '2018 – 2023' }],

@@ -48,19 +48,19 @@ export const COMPANIES: readonly CompanyFixture[] = [
     key: 'nimbus', email: 'nimbus@demo.trayectoria.dev', companyName: 'Nimbus Labs',
     industry: 'Software y servicios cloud',
     about: 'Construimos plataformas cloud para equipos de producto. Equipo distribuido, cultura de ingeniería abierta y foco en calidad.',
-    website: 'https://nimbus-labs.example.com', location: 'Ciudad de México, México',
+    website: 'https://nimbus-labs.example.com', location: 'San José, Costa Rica',
   },
   {
     key: 'verde', email: 'verde@demo.trayectoria.dev', companyName: 'Verde Analytics',
     industry: 'Datos e inteligencia artificial',
     about: 'Ayudamos a empresas a tomar decisiones con datos y a incorporar IA generativa en sus procesos.',
-    website: 'https://verde-analytics.example.com', location: 'Bogotá, Colombia',
+    website: 'https://verde-analytics.example.com', location: 'Heredia, Costa Rica',
   },
   {
     key: 'cordillera', email: 'cordillera@demo.trayectoria.dev', companyName: 'Cordillera Fintech',
     industry: 'Tecnología financiera',
-    about: 'Plataforma de pagos y servicios financieros digitales para pymes de Latinoamérica.',
-    website: 'https://cordillera-fintech.example.com', location: 'Santiago, Chile',
+    about: 'Plataforma de pagos y servicios financieros digitales para pymes de Costa Rica y Centroamérica.',
+    website: 'https://cordillera-fintech.example.com', location: 'Escazú, Costa Rica',
   },
 ]
 
@@ -71,7 +71,7 @@ const exp = (
 export const CANDIDATES: readonly CandidateFixture[] = [
   {
     key: 'sofia', email: 'sofia@demo.trayectoria.dev', firstName: 'Sofía', lastName: 'Ramírez',
-    phone: '+52 55 5555 0101', location: 'Ciudad de México, México', birthdate: '1996-04-12',
+    phone: '+506 8888-0101', location: 'San José, Costa Rica', birthdate: '1996-04-12',
     bio: 'Desarrolladora full stack con 6 años de experiencia construyendo productos web con React, Next.js y Node.js. Me gusta trabajar cerca de diseño y cuidar la experiencia de usuario.',
     linkedinUrl: 'https://linkedin.com/in/demo-sofia-ramirez', githubUrl: 'https://github.com/demo-sofia',
     portfolioUrl: 'https://sofia-ramirez.example.com',
@@ -90,14 +90,14 @@ export const CANDIDATES: readonly CandidateFixture[] = [
   },
   {
     key: 'mateo', email: 'mateo@demo.trayectoria.dev', firstName: 'Mateo', lastName: 'Vargas',
-    phone: '+57 300 555 0102', location: 'Medellín, Colombia', birthdate: '2000-09-03',
+    phone: '+506 8888-0102', location: 'Heredia, Costa Rica', birthdate: '2000-09-03',
     bio: 'Desarrollador backend junior apasionado por las APIs bien diseñadas y las pruebas automatizadas. Busco un equipo donde seguir creciendo con Java y Spring Boot.',
     linkedinUrl: 'https://linkedin.com/in/demo-mateo-vargas', githubUrl: 'https://github.com/demo-mateo',
     portfolioUrl: null,
     skills: ['Java', 'Spring Boot', 'PostgreSQL', 'Docker', 'Git', 'JUnit', 'REST APIs', 'Resolución de problemas'],
     languages: [{ language: 'Español', level: 'Native' }, { language: 'Inglés', level: 'B1' }],
     experience: [
-      { ...exp('Soluciones Andinas', 'Pasante de Desarrollo Backend', '2023-06-01', '2024-03-31',
+      { ...exp('Soluciones Irazú', 'Pasante de Desarrollo Backend', '2023-06-01', '2024-03-31',
         'Desarrollo de endpoints REST con Spring Boot, pruebas unitarias con JUnit y soporte a producción.'), isCurrent: false },
     ],
     education: [
@@ -106,7 +106,7 @@ export const CANDIDATES: readonly CandidateFixture[] = [
   },
   {
     key: 'camila', email: 'camila@demo.trayectoria.dev', firstName: 'Camila', lastName: 'Solís',
-    phone: '+56 9 5555 0103', location: 'Santiago, Chile', birthdate: '1994-11-21',
+    phone: '+506 8888-0103', location: 'Cartago, Costa Rica', birthdate: '1994-11-21',
     bio: 'Ingeniera de calidad y datos con foco en automatización. Me interesa que los equipos entreguen con confianza y que los datos cuenten una historia clara.',
     linkedinUrl: 'https://linkedin.com/in/demo-camila-solis', githubUrl: 'https://github.com/demo-camila',
     portfolioUrl: null,
@@ -117,7 +117,7 @@ export const CANDIDATES: readonly CandidateFixture[] = [
         'Automatización de pruebas E2E y de API; reducción del tiempo de regresión de 2 días a 3 horas.'),
     ],
     education: [
-      { institution: 'Universidad Austral del Sur', degree: 'Ingeniería Civil Informática', fieldOfStudy: 'Informática', startDate: '2012-03-01', endDate: '2018-07-15' },
+      { institution: 'Universidad Metropolitana de Heredia', degree: 'Ingeniería Informática', fieldOfStudy: 'Informática', startDate: '2012-03-01', endDate: '2018-07-15' },
     ],
   },
 ]

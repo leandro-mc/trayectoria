@@ -44,7 +44,7 @@ export const OFFERS: readonly OfferFixture[] = [
   },
   {
     key: 'frontend-react', company: 'nimbus', title: 'Frontend Developer React / Next.js',
-    workMode: 'HYBRID', jobType: 'FULL_TIME', location: 'Ciudad de México, México',
+    workMode: 'HYBRID', jobType: 'FULL_TIME', location: 'San José, Costa Rica',
     description: 'Construye la consola web que usan miles de desarrolladores. Cuidamos la accesibilidad, el rendimiento y la experiencia de usuario.',
     responsibilities: 'Desarrollar interfaces con React y Next.js\nColaborar con diseño en un sistema de componentes\nMejorar el rendimiento y la accesibilidad',
     requirements: 'Experiencia sólida con React y TypeScript\nConocimiento de Next.js\nBuen manejo de Git',
@@ -56,7 +56,7 @@ export const OFFERS: readonly OfferFixture[] = [
   },
   {
     key: 'devops-intern', company: 'nimbus', title: 'Pasante de DevOps',
-    workMode: 'ON_SITE', jobType: 'INTERNSHIP', location: 'Ciudad de México, México',
+    workMode: 'ON_SITE', jobType: 'INTERNSHIP', location: 'San José, Costa Rica',
     description: 'Programa de pasantía de 6 meses con mentoría. Aprenderás a automatizar despliegues y a operar servicios en la nube.',
     responsibilities: 'Apoyar pipelines de CI/CD\nMonitorear servicios\nDocumentar procedimientos operativos',
     requirements: 'Estudiante de últimos años de Ingeniería\nNociones de Linux y Git\nGanas de aprender',
@@ -76,7 +76,7 @@ export const OFFERS: readonly OfferFixture[] = [
   },
   {
     key: 'ai-dev', company: 'verde', title: 'Prompt Engineer / AI Developer',
-    workMode: 'HYBRID', jobType: 'FULL_TIME', location: 'Bogotá, Colombia',
+    workMode: 'HYBRID', jobType: 'FULL_TIME', location: 'Heredia, Costa Rica',
     description: 'Diseña asistentes y flujos con modelos de lenguaje para casos de uso reales: soporte, análisis documental y automatización.',
     responsibilities: 'Diseñar y evaluar prompts\nIntegrar la API de OpenAI en servicios internos\nMedir calidad y costos de las soluciones de IA',
     requirements: 'Experiencia práctica con APIs de LLMs\nPython o JavaScript\nCriterio para evaluar respuestas de IA',
@@ -98,7 +98,7 @@ export const OFFERS: readonly OfferFixture[] = [
   },
   {
     key: 'java-senior', company: 'cordillera', title: 'Desarrollador/a Java Senior',
-    workMode: 'ON_SITE', jobType: 'FULL_TIME', location: 'Santiago, Chile',
+    workMode: 'ON_SITE', jobType: 'FULL_TIME', location: 'Escazú, Costa Rica',
     description: 'Lidera el diseño de servicios de pagos críticos con alta disponibilidad y cumplimiento regulatorio.',
     responsibilities: 'Diseñar microservicios con Spring Boot\nGarantizar consistencia en transacciones financieras\nMentorizar a desarrolladores junior',
     requirements: '5+ años con Java y Spring Boot\nExperiencia con arquitectura limpia y microservicios\nPruebas con JUnit',
@@ -110,7 +110,7 @@ export const OFFERS: readonly OfferFixture[] = [
   },
   {
     key: 'ux-ui', company: 'cordillera', title: 'Diseñador/a UX/UI',
-    workMode: 'HYBRID', jobType: 'FULL_TIME', location: 'Santiago, Chile',
+    workMode: 'HYBRID', jobType: 'FULL_TIME', location: 'Escazú, Costa Rica',
     description: 'Diseña experiencias financieras simples y accesibles para pequeños negocios.',
     responsibilities: 'Investigación con usuarios\nPrototipos en Figma\nTrabajo conjunto con ingeniería y producto',
     requirements: 'Portafolio con casos reales\nDominio de Figma\nTrabajo con metodologías ágiles',

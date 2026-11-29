@@ -103,7 +103,7 @@ BEGIN
     {
       "summary": "Desarrollador backend junior con experiencia práctica en Java y Spring Boot adquirida durante una pasantía, con foco en APIs REST bien diseñadas y pruebas automatizadas con JUnit.",
       "experience": [
-        {"company": "Soluciones Andinas", "position": "Pasante de Desarrollo Backend", "period": "Jun 2023 – Mar 2024",
+        {"company": "Soluciones Irazú", "position": "Pasante de Desarrollo Backend", "period": "Jun 2023 – Mar 2024",
          "description": "Desarrollo de endpoints REST con Spring Boot, pruebas unitarias con JUnit y soporte a producción."}
       ],
       "education": [
@@ -157,3 +157,46 @@ BEGIN
     RAISE NOTICE '[seed-ai] inserted 3 tailored CVs and 2 simulated interviews.';
 END
 $seed$;
+
+-- ── Sample dates ─────────────────────────────────────────────
+--  The API stamps everything with the moment of seeding. If the sample applications still carry
+--  (nearly) the same time, spread them over the last weeks and date each offer before its first
+--  application, so lists and weekly charts look like real activity. Runs once: afterwards the
+--  dates are far apart, and data people created themselves is never touched.
+DO $dates$
+DECLARE
+    v_days INT[] := ARRAY[44, 39, 33, 26, 23, 17, 12, 9, 5, 2];
+    v_untouched BOOLEAN;
+BEGIN
+    SELECT count(*) > 1 AND max(a.applied_at) - min(a.applied_at) < INTERVAL '10 minutes'
+      INTO v_untouched
+      FROM job_application a JOIN users u ON u.id = a.candidate_id
+     WHERE u.email LIKE '%@demo.trayectoria.dev';
+
+    IF NOT v_untouched THEN RETURN; END IF;
+
+    WITH ordered AS (
+        SELECT a.id, row_number() OVER (ORDER BY a.id) AS n
+          FROM job_application a JOIN users u ON u.id = a.candidate_id
+         WHERE u.email LIKE '%@demo.trayectoria.dev'
+    )
+    UPDATE job_application a
+       SET applied_at = now() - make_interval(days => v_days[((o.n - 1) % 10) + 1], hours => o.n::INT)
+      FROM ordered o
+     WHERE a.id = o.id;
+
+    UPDATE job_application a
+       SET updated_at = LEAST(a.applied_at + INTERVAL '2 days', now())
+      FROM users u
+     WHERE u.id = a.candidate_id AND u.email LIKE '%@demo.trayectoria.dev' AND a.status <> 'PENDING';
+
+    UPDATE job_offer j
+       SET created_at = COALESCE(
+               (SELECT min(a.applied_at) - INTERVAL '3 days' FROM job_application a WHERE a.job_offer_id = j.id),
+               now() - make_interval(days => (6 + j.id % 15)::INT))
+      FROM users u
+     WHERE u.id = j.company_id AND u.email LIKE '%@demo.trayectoria.dev';
+
+    RAISE NOTICE '[seed-ai] sample dates spread over the last weeks.';
+END
+$dates$;
