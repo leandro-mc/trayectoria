@@ -35,7 +35,7 @@ export function ApplyButton({
   // Only active for candidates — query is disabled for company/public
   const { hasApplied }         = useHasApplied(isCandidate ? jobOfferId : null)
   const { mutate: apply, isPending } = useApply()
-  const { data: curricula = [] }     = useCurricula()
+  const { data: curricula = [] }     = useCurricula(isCandidate)
 
   const matchingCurricula = curricula.filter((cv) => cv.jobOfferId === jobOfferId)
 

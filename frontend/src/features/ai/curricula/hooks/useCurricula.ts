@@ -2,10 +2,11 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { curriculaApi } from '../api/curricula.api'
 import { QUERY_KEYS } from '@/config/query-keys'
 
-export function useCurricula() {
+export function useCurricula(enabled = true) {
   return useQuery({
     queryKey: QUERY_KEYS.curricula.all,
     queryFn:  curriculaApi.getAll,
+    enabled,
     staleTime: 1000 * 60 * 5,
   })
 }
