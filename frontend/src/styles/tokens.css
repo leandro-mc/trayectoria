@@ -35,7 +35,9 @@
   --color-neutral-500: #737373;
   --color-neutral-600: #525252;
   --color-neutral-700: #404040;
+  --color-neutral-750: #2E2E2E;
   --color-neutral-800: #262626;
+  --color-neutral-850: #1F1F1F;
   --color-neutral-900: #171717;
   --color-neutral-950: #0A0A0A;
 
@@ -158,6 +160,12 @@
   --hover:                var(--color-neutral-50);    /* row / item hover */
   --border-soft:          var(--color-neutral-100);   /* dividers inside a card */
   --faint:                var(--color-neutral-300);   /* decorative icons */
+
+  /*  Navigation chrome (sidebar and bars): see .chrome below.  */
+  --chrome:               var(--color-neutral-100);
+  --chrome-hover:         var(--color-neutral-200);
+  --chrome-active:        var(--color-neutral-0);     /* the current section, as a raised pill */
+  --chrome-border:        var(--color-neutral-200);
 }
 
 .dark {
@@ -203,6 +211,23 @@
   --hover:                var(--color-neutral-800);
   --border-soft:          var(--color-neutral-800);
   --faint:                var(--color-neutral-600);
+
+  --chrome:               var(--color-neutral-850);
+  --chrome-hover:         var(--color-neutral-800);
+  --chrome-active:        var(--color-neutral-750);
+  --chrome-border:        var(--color-neutral-750);
+}
+
+/*  Navigation surfaces are one soft tonal step away from the content, so the two read as
+    separate regions while navigation stays in the background. The class re-points the surface
+    tokens for everything inside, so the components in there need no special colours.  */
+.chrome {
+  --card:       var(--chrome);
+  --hover:      var(--chrome-hover);
+  --muted:      var(--chrome-hover);
+  --accent:     var(--chrome-hover);
+  --brand-tint: var(--chrome-active);
+  --border:     var(--chrome-border);
 }
 
 @theme inline {

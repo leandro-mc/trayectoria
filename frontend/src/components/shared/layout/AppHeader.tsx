@@ -17,7 +17,7 @@ export function AppHeader({ role }: { role: UserRole }) {
   const atStart = useNavStore((s) => s.trail.length <= 1)
 
   return (
-    <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-3 sm:px-4 lg:pl-2">
+    <header className="chrome flex h-12 shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-3 sm:px-4 lg:pl-2">
       <div className="flex min-w-0 items-center gap-2">
         <SidebarToggle className="hidden lg:inline-flex" />
         {/* Separates the layout control from the navigation ones. */}

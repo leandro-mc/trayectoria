@@ -57,7 +57,7 @@ export function MobileBottomNav() {
 
   return (
     <>
-      <nav aria-label="Principal" className="shrink-0 border-t border-border bg-card pb-safe lg:hidden">
+      <nav aria-label="Principal" className="chrome shrink-0 border-t border-border bg-card pb-safe lg:hidden">
         <div className="flex h-16 items-center">
           {items.map(({ href, icon: Icon, mobile }) => {
             const isActive = href === activeHref

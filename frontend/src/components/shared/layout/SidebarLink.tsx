@@ -24,7 +24,7 @@ export function SidebarLink({ href, icon: Icon, label, collapsed, isActive, onCl
       className={cn(
         'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
         isActive
-          ? 'bg-brand-tint text-brand-text'
+          ? 'bg-brand-tint text-brand-text shadow-card'
           : 'text-body hover:bg-muted hover:text-foreground',
         collapsed && 'justify-center px-2',
       )}

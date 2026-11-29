@@ -22,7 +22,7 @@ export function Sidebar({ role }: { role: UserRole }) {
   return (
     <aside
       className={cn(
-        'hidden shrink-0 flex-col border-r border-border bg-card transition-all duration-300 lg:flex',
+        'chrome hidden shrink-0 flex-col border-r border-border bg-card transition-all duration-300 lg:flex',
         collapsed ? 'w-16' : 'w-60',
       )}
     >

@@ -26,7 +26,7 @@ export function PublicNavbar({ hideAuthButtons = false }: PublicNavbarProps) {
   const deeper          = useNavStore((s) => s.trail.length > 1) && showTrail
 
   return (
-    <header className="sticky top-0 z-20 h-12 shrink-0 flex items-center justify-between gap-2 px-3 sm:px-6 border-b border-border bg-card/80 backdrop-blur-sm">
+    <header className="chrome sticky top-0 z-20 h-12 shrink-0 flex items-center justify-between gap-2 px-3 sm:px-6 border-b border-border bg-card/80 backdrop-blur-sm">
 
       <div className="flex min-w-0 items-center gap-2 sm:gap-4">
         {/* On a phone the breadcrumb needs the room, so only the monogram stays. */}

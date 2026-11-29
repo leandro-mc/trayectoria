@@ -63,6 +63,7 @@ written once is correct in both themes.
 | `bg-success-tint` `text-success-text` `bg-success` | success; `bg-success` is for dots and bars |
 | `bg-warning-tint` `text-warning-text` `bg-warning` | warning, same split |
 | `bg-scrim` | modal backdrop |
+| `chrome` (class) | sidebar and bars: a soft step away from the content. It re-points `card`, `hover`, `border` and `brand-tint` for everything inside, so components there use the usual classes |
 
 Why two names for the same hue (`destructive` vs `danger-text`)? A fill needs enough contrast against the white
 label on it, text needs enough contrast against the surface behind it; in dark mode those are different shades.
