@@ -1,17 +1,10 @@
 // Building blocks shared by the company and candidate profile pages.
 
 import type { ReactNode } from 'react'
-import { useRouter } from 'next/navigation'
 import { ExternalLink, type LucideIcon } from 'lucide-react'
-import { BackButton } from '@/components/shared/layout/BackButton'
 import { Card } from '@/components/ui/card'
 import { Skeleton, SkeletonLines } from '@/components/ui/skeleton'
 import { displayUrl, toExternalUrl } from '@/lib/utils/url'
-
-export function ProfileBack() {
-  const router = useRouter()
-  return <BackButton onClick={() => router.back()}>Volver</BackButton>
-}
 
 /** Cover band, picture overlapping it, then name and facts. */
 export function ProfileHero({ picture, children, actions }: { picture: ReactNode; children: ReactNode; actions?: ReactNode }) {

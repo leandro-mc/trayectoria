@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Logo } from '@/components/shared/brand/Logo'
 import { SidebarLink } from './SidebarLink'
+import { useActiveSection, useMenuNavigation } from '@/lib/navigation/hooks'
 import { HOME_ROUTE, NAV_ITEMS, getActiveHref } from '@/config/navigation'
 import { cn } from '@/lib/utils'
 import { useUIStore } from '@/stores/ui.store'
@@ -16,8 +17,11 @@ export function Sidebar({ role }: { role: UserRole }) {
   const collapsed     = useUIStore((s) => s.sidebarCollapsed)
   const toggleSidebar = useUIStore((s) => s.toggleSidebar)
 
+  const section    = useActiveSection()
+  const fromMenu   = useMenuNavigation()
+
   const items      = NAV_ITEMS[role]
-  const activeHref = getActiveHref(pathname, items)
+  const activeHref = getActiveHref(section ?? pathname, items)
 
   return (
     <aside
@@ -42,6 +46,7 @@ export function Sidebar({ role }: { role: UserRole }) {
             label={label}
             collapsed={collapsed}
             isActive={href === activeHref}
+            onClick={fromMenu(href)}
           />
         ))}
       </nav>

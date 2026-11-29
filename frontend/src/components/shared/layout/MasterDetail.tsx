@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
-import { ArrowLeft, type LucideIcon } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import type { LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 interface MasterDetailProps {
@@ -9,14 +8,13 @@ interface MasterDetailProps {
   detail:   ReactNode
   placeholder: ReactNode
   hasSelection: boolean
-  onBack:   () => void
 }
 
 /**
  * List on the left, selected item on the right. Below `lg` only one is visible:
- * the list until something is picked, then the item with a "back to list" button.
+ * the list until something is picked, then the item (the header's back button returns).
  */
-export function MasterDetail({ list, detail, placeholder, hasSelection, onBack }: MasterDetailProps) {
+export function MasterDetail({ list, detail, placeholder, hasSelection }: MasterDetailProps) {
   return (
     <div className="flex h-full overflow-hidden">
       <div className={cn('flex-col overflow-hidden border-r border-border', hasSelection ? 'hidden lg:flex lg:w-[38%]' : 'flex w-full lg:w-[38%]')}>
@@ -25,10 +23,6 @@ export function MasterDetail({ list, detail, placeholder, hasSelection, onBack }
 
       {hasSelection ? (
         <div className="flex flex-1 flex-col overflow-hidden bg-card">
-          <Button variant="ghost" onClick={onBack} className="shrink-0 justify-start rounded-none border-b border-border text-xs text-muted-foreground lg:hidden">
-            <ArrowLeft />
-            Volver al listado
-          </Button>
           <div className="min-h-0 flex-1 overflow-hidden">{detail}</div>
         </div>
       ) : placeholder}

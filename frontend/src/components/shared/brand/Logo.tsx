@@ -1,4 +1,7 @@
+'use client'
+
 import Link from 'next/link'
+import { useMenuNavigation } from '@/lib/navigation/hooks'
 import { cn } from '@/lib/utils'
 
 interface LogoProps {
@@ -10,9 +13,12 @@ interface LogoProps {
 
 /** TrayectorIA wordmark: a serif "T" monogram plus the name, with "IA" picked out in the brand colour. */
 export function Logo({ href, collapsed = false, className }: LogoProps) {
+  const fromMenu = useMenuNavigation()
+
   return (
     <Link
       href={href}
+      onClick={fromMenu(href)}
       aria-label="TrayectorIA"
       className={cn('group flex items-center gap-2.5', className)}
     >

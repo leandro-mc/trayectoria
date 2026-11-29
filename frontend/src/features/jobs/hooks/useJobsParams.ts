@@ -69,10 +69,6 @@ export function useJobsParams() {
     push({ id: null, mode: null })
   }, [push])
 
-  const goBackToDetail = useCallback(() => {
-    push({ mode: null })
-  }, [push])
-
   // key must match a URL param name: 'q' | 'workMode' | 'jobType'
   const setFilter = useCallback((key: string, value: string) => {
     push({ [key]: value || null, page: null, id: null, mode: null })
@@ -97,7 +93,6 @@ export function useJobsParams() {
     selectJob,
     setMode,
     goBackToList,
-    goBackToDetail,
     setFilter,
     setPage,
   }

@@ -120,7 +120,8 @@ all-caps tracking labels.
 | Status chip / dot / change-status menu | `data/StatusBadge` (+ `StatusDot`), `data/StatusMenu`; driven by the `*_TONE` maps in `config/constants.ts` |
 | Photo or initials, with upload | `data/Avatar`, `data/AvatarUpload` |
 | Sidebar, shell, bottom bar | `layout/Sidebar`, `layout/AppShell`, `layout/MobileBottomNav`; routes come from `config/navigation.ts` |
-| List + detail with mobile back button | `layout/MasterDetail`, `layout/DetailPlaceholder` |
+| List + detail (one at a time on phones) | `layout/MasterDetail`, `layout/DetailPlaceholder` |
+| Back button + breadcrumb | `layout/Breadcrumbs` (already in `AppHeader` and `PublicNavbar`; see Navigation) |
 | Page title row | `layout/PageHeader` |
 | Empty state, page/card/form/job skeletons | `feedback/EmptyState`, `feedback/PageSkeleton` (`CardSkeleton`, `FormSkeleton`, `JobCardSkeleton`) |
 | Logo, decorative icon square, Google "G" | `brand/Logo`, `brand/IconTile`, `brand/GoogleIcon` |
@@ -143,6 +144,22 @@ const form = useForm<Values>({ resolver: zodResolver(schema) })
   </form>
 </FormProvider>
 ```
+
+## Navigation
+
+The header always shows **a back button and a breadcrumb**. Pages never add their own "back" buttons.
+
+- The trail is **the way the user came**, so back returns to the previous view (a company profile opened from
+  "Mis postulaciones" goes back there). On a reload or a shared link it is rebuilt from the address.
+- **Picking a section in a menu** (sidebar, bottom bar, logo, account menu, AI tabs) starts a new trail:
+  use `useMenuNavigation()` on such links. The sidebar highlights the section the trail is in.
+- Arriving at a view already in the trail goes back to it (no loops); picking another item of the same list
+  replaces the open one.
+- **What was on screen is restored:** filters, search, page and selection live in the query string
+  (`useQueryState()`), not in component state.
+- A new route needs an entry in `describeLocation` (`lib/navigation/trail.ts`). A page showing a named entity
+  calls `useEntityTitle('offer:3', offer?.title)` so the breadcrumb shows its name.
+- After saving a form use `useGoBack()`, which returns to where the user came from.
 
 ## Conventions
 

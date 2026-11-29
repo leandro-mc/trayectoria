@@ -9,6 +9,7 @@ import { IconTile } from '@/components/shared/brand/IconTile'
 import { ROUTES } from '@/config/routes'
 import { useCurricula } from '@/features/ai/curricula/hooks/useCurricula'
 import { useInterviews } from '@/features/ai/interviews/hooks/useInterviews'
+import { useMenuNavigation } from '@/lib/navigation/hooks'
 import { formatDate } from '@/lib/utils/date'
 import { cn } from '@/lib/utils'
 
@@ -19,6 +20,7 @@ const TABS = [
 
 function AITabs() {
   const pathname = usePathname()
+  const fromMenu = useMenuNavigation()
 
   return (
     <nav aria-label="Secciones de IA" className="flex shrink-0 border-b border-border">
@@ -28,6 +30,7 @@ function AITabs() {
           <Link
             key={href}
             href={href}
+            onClick={fromMenu(href)}
             aria-current={active ? 'page' : undefined}
             className={cn(
               'flex flex-1 items-center justify-center gap-1.5 border-b-2 py-3 text-xs font-semibold transition-colors',

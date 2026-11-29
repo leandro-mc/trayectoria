@@ -7,12 +7,13 @@ import { useJobOffer } from '../hooks/useJobOffers'
 import { useJobsParams } from '../hooks/useJobsParams'
 import { WORK_MODE_LABELS, JOB_TYPE_LABELS } from '@/config/constants'
 import { CompanyLink } from '@/features/profiles/components/CompanyLink'
-import { BackButton } from '@/components/shared/layout/BackButton'
+import { useEntityTitle } from '@/lib/navigation/hooks'
 import { Skeleton, SkeletonLines } from '@/components/ui/skeleton'
 
 export function JobDescriptionSide() {
-  const { selectedId, goBackToDetail } = useJobsParams()
-  const { data: offer, isLoading }     = useJobOffer(selectedId)
+  const { selectedId }             = useJobsParams()
+  const { data: offer, isLoading } = useJobOffer(selectedId)
+  useEntityTitle(offer ? `offer:${offer.id}` : null, offer?.title)
 
   if (isLoading) {
     return (
@@ -31,8 +32,6 @@ export function JobDescriptionSide() {
 
       {/* Header */}
       <div className="px-5 pt-4 pb-4 border-b border-border bg-card shrink-0">
-        <BackButton onClick={goBackToDetail}>Volver al detalle</BackButton>
-
         <p className="text-xs font-medium mb-0.5">
           <CompanyLink companyId={offer.companyId} name={offer.companyName} />
         </p>

@@ -1,20 +1,18 @@
 'use client'
 
-import { use, useState } from 'react'
-import Link from 'next/link'
-import { ArrowLeft, UserSearch, Users } from 'lucide-react'
+import { Suspense, use } from 'react'
+import { UserSearch, Users } from 'lucide-react'
 import { Pagination } from '@/components/shared/data/Pagination'
 import { FilterChip } from '@/components/shared/data/FilterChip'
 import { EmptyState } from '@/components/shared/feedback/EmptyState'
 import { PageHeader } from '@/components/shared/layout/PageHeader'
-import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { ROUTES } from '@/config/routes'
 import { cn } from '@/lib/utils'
-import { ApplicationRow, ApplicationRowSkeleton } from '@/features/applications/components/ApplicationRow'
+import { ApplicationRow, ApplicationRowSkeleton, candidateName } from '@/features/applications/components/ApplicationRow'
 import { CandidateProfilePanel } from '@/features/applications/components/CandidateProfilePanel'
 import { useJobApplications } from '@/features/applications/hooks/useJobApplications'
 import { useJobOffer } from '@/features/jobs/hooks/useJobOffers'
+import { useEntityTitle, useQueryState } from '@/lib/navigation/hooks'
 import type { ApplicationStatus } from '@/types/global.types'
 
 type Filter = ApplicationStatus | 'ALL'
@@ -28,12 +26,13 @@ const FILTERS: { label: string; value: Filter }[] = [
   { label: 'Rechazadas',  value: 'REJECTED'  },
 ]
 
-export default function OfferApplicationsPage({ params }: { params: Promise<{ id: string }> }) {
-  const offerId = Number(use(params).id)
+function OfferApplications({ offerId }: { offerId: number }) {
+  const [query, setQuery] = useQueryState()
+  const page       = Number(query.get('page') ?? 0) || 0
+  const filter     = FILTERS.find((f) => f.value === query.get('status'))?.value ?? 'ALL'
+  const selectedId = Number(query.get('app')) || null
 
-  const [page, setPage]             = useState(0)
-  const [filter, setFilter]         = useState<Filter>('ALL')
-  const [selectedId, setSelectedId] = useState<number | null>(null)
+  const setSelectedId = (id: number | null) => setQuery({ app: id })
 
   const { data: offer }     = useJobOffer(offerId)
   const { data, isLoading } = useJobApplications(offerId, page)
@@ -42,10 +41,11 @@ export default function OfferApplicationsPage({ params }: { params: Promise<{ id
   const filtered   = data?.content.filter((a) => filter === 'ALL' || a.status === filter) ?? []
   const selected   = filtered.find((a) => a.id === selectedId) ?? null
 
+  useEntityTitle(`offer:${offerId}`, offer?.title)
+  useEntityTitle(selected ? `application:${selected.id}` : null, selected && candidateName(selected))
+
   function changeFilter(next: Filter) {
-    setFilter(next)
-    setPage(0)
-    setSelectedId(null)
+    setQuery({ status: next === 'ALL' ? null : next, page: null, app: null })
   }
 
   return (
@@ -54,14 +54,6 @@ export default function OfferApplicationsPage({ params }: { params: Promise<{ id
         <PageHeader
           title={offer?.title ?? 'Postulaciones'}
           description={`${total} ${total === 1 ? 'postulación recibida' : 'postulaciones recibidas'}`}
-          actions={
-            <Button asChild variant="outline">
-              <Link href={ROUTES.offers}>
-                <ArrowLeft />
-                Mis ofertas
-              </Link>
-            </Button>
-          }
         />
 
         <div role="group" aria-label="Filtrar por estado" className="mb-5 flex gap-1.5 overflow-x-auto pb-1">
@@ -111,7 +103,7 @@ export default function OfferApplicationsPage({ params }: { params: Promise<{ id
                   page={data.page}
                   totalPages={data.totalPages}
                   totalElements={data.totalElements}
-                  onPageChange={(p) => { setPage(p); setSelectedId(null) }}
+                  onPageChange={(p) => setQuery({ page: p, app: null })}
                 />
               </div>
             )}
@@ -120,11 +112,7 @@ export default function OfferApplicationsPage({ params }: { params: Promise<{ id
 
         {selected ? (
           <div className="flex min-h-0 flex-1 flex-col">
-            <Button variant="outline" onClick={() => setSelectedId(null)} className="shrink-0 justify-start rounded-b-none lg:hidden">
-              <ArrowLeft />
-              Volver al listado
-            </Button>
-            <div className="min-h-0 flex-1 overflow-hidden rounded-xl rounded-tl-none border border-border lg:rounded-tl-xl">
+            <div className="min-h-0 flex-1 overflow-hidden rounded-xl border border-border">
               <CandidateProfilePanel application={selected} />
             </div>
           </div>
@@ -140,5 +128,15 @@ export default function OfferApplicationsPage({ params }: { params: Promise<{ id
         )}
       </div>
     </div>
+  )
+}
+
+export default function OfferApplicationsPage({ params }: { params: Promise<{ id: string }> }) {
+  const offerId = Number(use(params).id)
+
+  return (
+    <Suspense>
+      <OfferApplications offerId={offerId} />
+    </Suspense>
   )
 }

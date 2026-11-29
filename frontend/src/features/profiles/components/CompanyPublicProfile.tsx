@@ -8,11 +8,12 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { JOB_TYPE_LABELS, WORK_MODE_LABELS } from '@/config/constants'
 import { ROUTES } from '@/config/routes'
+import { useEntityTitle } from '@/lib/navigation/hooks'
 import { formatRelativeDate } from '@/lib/utils/date'
 import { useAuthStore } from '@/stores/auth.store'
 import { useCompanyProfile } from '@/features/company/hooks/useCompany'
 import { useCompanyPublicProfile } from '../hooks/useProfiles'
-import { ProfileBack, ProfileCard, ProfileFact, ProfileHero, ProfileLink, ProfileSkeleton } from './ProfileParts'
+import { ProfileCard, ProfileFact, ProfileHero, ProfileLink, ProfileSkeleton } from './ProfileParts'
 
 /** "Edit" shortcut when a company is looking at its own page. Render for companies only. */
 function EditOwnProfile({ companyId }: { companyId: number }) {
@@ -32,6 +33,7 @@ function EditOwnProfile({ companyId }: { companyId: number }) {
 export function CompanyPublicProfile({ companyId }: { companyId: number }) {
   const isCompany = useAuthStore((s) => s.user?.role === 'COMPANY')
   const { data: company, isLoading } = useCompanyPublicProfile(companyId)
+  useEntityTitle(`company:${companyId}`, company?.companyName)
 
   if (isLoading) return <ProfileSkeleton />
   if (!company) {
@@ -49,8 +51,6 @@ export function CompanyPublicProfile({ companyId }: { companyId: number }) {
 
   return (
     <div>
-      <ProfileBack />
-
       <ProfileHero
         picture={<Avatar name={name} imageUrl={company.logoUrl} size="lg" shape="rounded" />}
         actions={isCompany ? <EditOwnProfile companyId={company.userId} /> : undefined}

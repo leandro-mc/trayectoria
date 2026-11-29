@@ -11,7 +11,7 @@ import { CompanyLink } from '@/features/profiles/components/CompanyLink'
 import { useAuthStore } from '@/stores/auth.store'
 import { WORK_MODE_LABELS, JOB_TYPE_LABELS } from '@/config/constants'
 import { formatDate } from '@/lib/utils/date'
-import { BackButton } from '@/components/shared/layout/BackButton'
+import { useEntityTitle } from '@/lib/navigation/hooks'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { Skeleton, SkeletonLines } from '@/components/ui/skeleton'
@@ -48,13 +48,14 @@ function DetailSkeleton() {
 
 export function JobDetailPanel() {
   const [activeTab, setActiveTab] = useState<TabKey>('description')
-  const { selectedId, setMode, goBackToList } = useJobsParams()
+  const { selectedId, setMode } = useJobsParams()
   const isCompany = useAuthStore((s) => s.user?.role === 'COMPANY')
   const isCandidate = useAuthStore((s) => s.user?.role === 'CANDIDATE')
 
 
   // selectedId is number | null — useJobOffer handles null via enabled: id !== null
   const { data: offer, isLoading, error } = useJobOffer(selectedId)
+  useEntityTitle(offer ? `offer:${offer.id}` : null, offer?.title)
 
   //  Loading 
   if (isLoading) return <DetailSkeleton />
@@ -66,9 +67,6 @@ export function JobDetailPanel() {
         <p className="text-sm font-medium text-muted-foreground">
           No se pudo cargar la oferta
         </p>
-        <Button variant="link" size="sm" onClick={goBackToList} className="mt-3 text-xs">
-          Volver a la lista
-        </Button>
       </div>
     )
   }
@@ -93,8 +91,6 @@ export function JobDetailPanel() {
 
       {/*  Sticky header  */}
       <div className="shrink-0 border-b border-border bg-card px-5 pt-4 pb-0">
-
-        <BackButton onClick={goBackToList} className="lg:hidden">Volver a la lista</BackButton>
 
         {/* Company + title */}
         <div className="mb-3">

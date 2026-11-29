@@ -8,6 +8,7 @@ import { ROUTES } from '@/config/routes'
 import { useLogout } from '@/features/auth/hooks/useAuth'
 import { useCandidateProfile } from '@/features/candidate/hooks/useCandidate'
 import { useCompanyProfile } from '@/features/company/hooks/useCompany'
+import { useMenuNavigation } from '@/lib/navigation/hooks'
 import { useAuthStore } from '@/stores/auth.store'
 import type { UserRole } from '@/types/global.types'
 
@@ -22,6 +23,7 @@ interface AccountViewProps {
 function AccountView({ name, imageUrl, profileHref, profileLabel, roleLabel }: AccountViewProps) {
   const email  = useAuthStore((s) => s.user?.email)
   const logout = useLogout()
+  const fromMenu = useMenuNavigation()
   // The e-mail's user part stands in while the profile loads or if it has no name yet.
   const displayName = name || email?.split('@')[0] || roleLabel
 
@@ -43,7 +45,7 @@ function AccountView({ name, imageUrl, profileHref, profileLabel, roleLabel }: A
           <p className="mt-1 text-[11px] font-medium text-brand-text">{roleLabel}</p>
         </div>
         <DropdownMenuItem asChild className="mt-1">
-          <Link href={profileHref}><UserRound />{profileLabel}</Link>
+          <Link href={profileHref} onClick={fromMenu(profileHref)}><UserRound />{profileLabel}</Link>
         </DropdownMenuItem>
         <DropdownMenuItem destructive onSelect={logout}>
           <LogOut />

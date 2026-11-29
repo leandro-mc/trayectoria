@@ -16,7 +16,9 @@ import { ErrorAlert } from '@/components/ui/error-alert'
 import { ROUTES } from '@/config/routes'
 import { useCreateJobOffer, useUpdateJobOffer } from '@/features/jobs/hooks/useJobOffers'
 import type { JobOfferResponse } from '@/features/jobs/types/jobs.types'
+import { useGoBack } from '@/lib/navigation/hooks'
 import { extractApiError } from '@/lib/utils/format'
+import { useNavStore } from '@/stores/nav.store'
 
 interface JobOfferFormProps {
   /** Undefined = create mode; defined = edit mode. */
@@ -26,7 +28,9 @@ interface JobOfferFormProps {
 }
 
 export function JobOfferForm({ initial, initialInstructions }: JobOfferFormProps) {
-  const router = useRouter()
+  const router    = useRouter()
+  const goBack    = useGoBack()
+  const startOver = useNavStore((s) => s.startOver)
 
   const { mutate: create, isPending: creating, error: createError } = useCreateJobOffer()
   const { mutate: update, isPending: updating, error: updateError } = useUpdateJobOffer()
@@ -49,8 +53,14 @@ export function JobOfferForm({ initial, initialInstructions }: JobOfferFormProps
   function onSubmit(data: JobOfferFormValues) {
     const payload = formValuesToPayload(data)
 
-    if (initial) update({ id: initial.id, data: payload }, { onSuccess: () => router.push(ROUTES.offerDetail(initial.id)) })
-    else         create(payload, { onSuccess: () => router.push(ROUTES.offers) })
+    if (initial) {
+      update({ id: initial.id, data: payload }, { onSuccess: () => goBack(ROUTES.offerDetail(initial.id)) })
+    } else {
+      create(payload, {
+        // A new trail: going back must not land on the form that was just published.
+        onSuccess: () => { startOver(ROUTES.offers); router.push(ROUTES.offers) },
+      })
+    }
   }
 
   return (
@@ -64,7 +74,7 @@ export function JobOfferForm({ initial, initialInstructions }: JobOfferFormProps
         <InterviewFields disabled={isPending} />
 
         <div className="flex items-center justify-between pt-2">
-          <Button type="button" variant="outline" size="lg" onClick={() => router.push(initial ? ROUTES.offerDetail(initial.id) : ROUTES.offers)} disabled={isPending}>
+          <Button type="button" variant="outline" size="lg" onClick={() => goBack(initial ? ROUTES.offerDetail(initial.id) : ROUTES.offers)} disabled={isPending}>
             Cancelar
           </Button>
           <Button type="submit" size="lg" loading={isPending}>

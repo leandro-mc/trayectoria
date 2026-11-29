@@ -8,6 +8,7 @@ import { JobOfferForm } from '@/features/company/components/JobOfferForm'
 import { useJobOffer, useInterviewInstructions } from '@/features/jobs/hooks/useJobOffers'
 import { PageSkeleton } from '@/components/shared/feedback/PageSkeleton'
 import { ROUTES } from '@/config/routes'
+import { useEntityTitle } from '@/lib/navigation/hooks'
 import { Button } from '@/components/ui/button'
 
 interface EditOfferPageProps {
@@ -20,6 +21,7 @@ export default function EditOfferPage({ params }: EditOfferPageProps) {
 
   const { data: offer, isLoading: offerLoading }                  = useJobOffer(offerId)
   const { data: instructions, isLoading: instructionsLoading }    = useInterviewInstructions(offerId)
+  useEntityTitle(`offer:${offerId}`, offer?.title)
 
   // Wait for both — the form needs offer data before it can render,
   // and instructions before it can pre-populate the AI section.

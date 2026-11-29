@@ -8,7 +8,7 @@ import { LANGUAGE_LEVEL_LABELS } from '@/config/constants'
 import { ROUTES } from '@/config/routes'
 import { formatDate, formatPeriod } from '@/lib/utils/date'
 import { useCandidatePublicProfile } from '../hooks/useProfiles'
-import { ProfileBack, ProfileCard, ProfileFact, ProfileHero, ProfileLink, ProfileSkeleton } from './ProfileParts'
+import { ProfileCard, ProfileFact, ProfileHero, ProfileLink, ProfileSkeleton } from './ProfileParts'
 
 const NONE = <p className="text-sm text-muted-foreground">Sin información cargada.</p>
 
@@ -40,8 +40,6 @@ export function CandidatePublicProfile({ candidateId }: { candidateId: number })
 
   return (
     <div>
-      <ProfileBack />
-
       <ProfileHero picture={<Avatar name={name} imageUrl={candidate.profileImageUrl} size="lg" shape="rounded" />}>
         <h1 className="text-2xl font-bold tracking-tight text-foreground">{name}</h1>
         {headline && <p className="mt-0.5 text-sm font-medium text-body">{headline}</p>}
