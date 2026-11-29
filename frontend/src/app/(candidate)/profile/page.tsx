@@ -1,4 +1,3 @@
-import type { Metadata } from 'next'
 import { PageHeader } from '@/components/shared/layout/PageHeader'
 import { ProfileHeader } from '@/features/candidate/components/profile/ProfileHeader'
 import { ProfileForm } from '@/features/candidate/components/profile/ProfileForm'
@@ -7,8 +6,6 @@ import { EducationSection } from '@/features/candidate/components/profile/Educat
 import { SkillsSection } from '@/features/candidate/components/profile/SkillsSection'
 import { LanguagesSection } from '@/features/candidate/components/profile/LanguagesSection'
 import { Card } from '@/components/ui/card'
-
-export const metadata: Metadata = { title: 'Mi Perfil' }
 
 export default function ProfilePage() {
   return (
