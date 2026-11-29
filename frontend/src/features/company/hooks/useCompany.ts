@@ -18,6 +18,7 @@ export function useUpdateCompanyProfile() {
       companyApi.updateProfile(data),
     onSuccess: (updated) => {
       queryClient.setQueryData(QUERY_KEYS.company.profile, updated)
+      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.profiles.companies })
     },
   })
 }
@@ -28,6 +29,7 @@ export function useUploadLogo() {
     mutationFn: (file: File) => companyApi.uploadLogo(file),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.company.profile })
+      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.profiles.companies })
     },
   })
 }

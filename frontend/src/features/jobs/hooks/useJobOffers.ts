@@ -68,6 +68,7 @@ export function useCreateJobOffer() {
     mutationFn: (data: CreateJobOfferRequest) => jobsApi.create(data),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.jobs.all })
+      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.profiles.companies })
     },
   })
 }
@@ -81,6 +82,7 @@ export function useUpdateJobOffer() {
       jobsApi.update(id, data),
     onSuccess: (updated) => {
       void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.jobs.all })
+      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.profiles.companies })
       // Also invalidate interview instructions cache so the edit page re-fetches
       void queryClient.invalidateQueries({
         queryKey: QUERY_KEYS.jobs.interviewInstructions(updated.id),
@@ -98,6 +100,7 @@ export function useUpdateJobOfferStatus() {
       jobsApi.updateStatus(id, { status: status as 'ACTIVE' | 'CLOSED' | 'DRAFT' }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.jobs.all })
+      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.profiles.companies })
     },
   })
 }
@@ -110,6 +113,7 @@ export function useDeleteJobOffer() {
     mutationFn: (id: number) => jobsApi.delete(id),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.jobs.all })
+      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.profiles.companies })
     },
   })
 }

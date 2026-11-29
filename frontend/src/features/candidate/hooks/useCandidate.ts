@@ -55,6 +55,7 @@ export function useAddExperience() {
     mutationFn: (data: WorkExperienceRequest) => candidateApi.addExperience(data),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.candidate.experience })
+      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.candidate.profile })
     },
   })
 }
@@ -66,6 +67,7 @@ export function useUpdateExperience() {
       candidateApi.updateExperience(id, data),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.candidate.experience })
+      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.candidate.profile })
     },
   })
 }
@@ -76,6 +78,7 @@ export function useDeleteExperience() {
     mutationFn: (id: number) => candidateApi.deleteExperience(id),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.candidate.experience })
+      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.candidate.profile })
     },
   })
 }
@@ -95,6 +98,7 @@ export function useAddEducation() {
     mutationFn: (data: EducationRequest) => candidateApi.addEducation(data),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.candidate.education })
+      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.candidate.profile })
     },
   })
 }
@@ -106,6 +110,7 @@ export function useUpdateEducation() {
       candidateApi.updateEducation(id, data),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.candidate.education })
+      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.candidate.profile })
     },
   })
 }
@@ -116,6 +121,7 @@ export function useDeleteEducation() {
     mutationFn: (id: number) => candidateApi.deleteEducation(id),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.candidate.education })
+      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.candidate.profile })
     },
   })
 }
@@ -135,6 +141,7 @@ export function useAddSkills() {
     mutationFn: (data: SkillsRequest) => candidateApi.addSkills(data),
     onSuccess: (updated) => {
       queryClient.setQueryData(QUERY_KEYS.candidate.skills, updated)
+      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.candidate.profile })
     },
   })
 }
@@ -145,6 +152,7 @@ export function useDeleteSkill() {
     mutationFn: (skillId: number) => candidateApi.deleteSkill(skillId),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.candidate.skills })
+      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.candidate.profile })
     },
   })
 }
@@ -164,6 +172,7 @@ export function useAddLanguage() {
     mutationFn: (data: LanguageRequest) => candidateApi.addLanguage(data),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.candidate.languages })
+      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.candidate.profile })
     },
   })
 }
@@ -174,6 +183,7 @@ export function useDeleteLanguage() {
     mutationFn: (language: string) => candidateApi.deleteLanguage(language),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.candidate.languages })
+      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.candidate.profile })
     },
   })
 }

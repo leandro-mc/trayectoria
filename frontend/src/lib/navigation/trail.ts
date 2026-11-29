@@ -115,6 +115,12 @@ export function describeLocation(pathname: string, search: URLSearchParams, role
     return chain
   }
 
+  //  Own profile: view > edit
+  if (pathname === ROUTES.editProfile || pathname === ROUTES.editCompanyProfile) {
+    const view = pathname === ROUTES.editProfile ? ROUTES.profile : ROUTES.companyProfile
+    return [section(view), { key: pathname, href: full, label: 'Editar' }]
+  }
+
   //  Public profiles
   const profile = pathname.match(/^\/(companies|candidates)\/(\d+)$/)
   if (profile) {

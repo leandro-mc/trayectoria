@@ -17,6 +17,7 @@ export const ROUTES = {
   //  Candidate
   dashboard:    '/dashboard' as const,
   profile:      '/profile' as const,
+  editProfile:  '/profile/edit' as const,
   jobs:         '/jobs' as const,
   applications: '/applications' as const,
   saved:        '/saved' as const,
@@ -28,6 +29,7 @@ export const ROUTES = {
   //  Company 
   companyDashboard:  '/company/dashboard' as const,
   companyProfile:    '/company/profile' as const,
+  editCompanyProfile: '/company/profile/edit' as const,
   offers:            '/company/offers' as const,
   newOffer:          '/company/offers/new' as const,
   offerDetail:       (id: number) => `/company/offers/${id}` as const,

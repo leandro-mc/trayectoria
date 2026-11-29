@@ -42,6 +42,7 @@ export const QUERY_KEYS = {
 
   //  Public profiles 
   profiles: {
+    companies: ['profiles', 'company'] as const,
     company:   (id: number) => ['profiles', 'company', id] as const,
     candidate: (id: number) => ['profiles', 'candidate', id] as const,
   },

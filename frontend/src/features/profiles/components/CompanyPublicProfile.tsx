@@ -1,11 +1,10 @@
 'use client'
 
 import Link from 'next/link'
-import { Briefcase, Building2, MapPin, Pencil, SearchX } from 'lucide-react'
+import { Briefcase, Building2, MapPin, SearchX } from 'lucide-react'
 import { Avatar } from '@/components/shared/data/Avatar'
 import { EmptyState } from '@/components/shared/feedback/EmptyState'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { JOB_TYPE_LABELS, WORK_MODE_LABELS } from '@/config/constants'
 import { ROUTES } from '@/config/routes'
 import { useEntityTitle } from '@/lib/navigation/hooks'
@@ -13,21 +12,14 @@ import { formatRelativeDate } from '@/lib/utils/date'
 import { useAuthStore } from '@/stores/auth.store'
 import { useCompanyProfile } from '@/features/company/hooks/useCompany'
 import { useCompanyPublicProfile } from '../hooks/useProfiles'
-import { ProfileCard, ProfileFact, ProfileHero, ProfileLink, ProfileSkeleton } from './ProfileParts'
+import { EditProfileButton, ProfileCard, ProfileFact, ProfileHero, ProfileLink, ProfileSkeleton } from './ProfileParts'
 
-/** "Edit" shortcut when a company is looking at its own page. Render for companies only. */
+/** "Editar" when a company is looking at its own page. Render for companies only. */
 function EditOwnProfile({ companyId }: { companyId: number }) {
   const { data } = useCompanyProfile()
   if (data?.userId !== companyId) return null
 
-  return (
-    <Button asChild variant="outline" size="sm">
-      <Link href={ROUTES.companyProfile}>
-        <Pencil />
-        Editar perfil
-      </Link>
-    </Button>
-  )
+  return <EditProfileButton href={ROUTES.editCompanyProfile} />
 }
 
 export function CompanyPublicProfile({ companyId }: { companyId: number }) {
