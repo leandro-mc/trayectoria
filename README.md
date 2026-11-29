@@ -157,7 +157,7 @@ More details in each project's README: [backend](backend/README.md) · [frontend
 
 ## Repository notes
 
-This repository was built by merging the former `trayectoria-backend` and `trayectoria-web` repositories (rewritten into `backend/` and `frontend/`) so the history of both is kept: `git log -- backend` and `git log -- frontend` show each project's own commits. Unmerged side branches are preserved as `backend/develop` and `frontend/develop`.
+This repository was built by merging the former `trayectoria-backend` and `trayectoria-web` repositories (rewritten into `backend/` and `frontend/`) so the history of both is kept: `git log -- backend` and `git log -- frontend` show each project's own commits. The former side branches (already merged) are preserved as `backend/develop` and `frontend/develop`.
 
 ## License
 
