@@ -43,14 +43,18 @@ export function OfferRow({ offer }: { offer: JobOfferSummaryResponse }) {
   }
 
   return (
-    <div className="group flex items-center gap-3 px-5 py-4 transition-colors hover:bg-hover">
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold text-foreground">{offer.title}</p>
-        <p className="mt-0.5 text-xs text-muted-foreground">
+    // On a phone the controls drop to a second line, so the title keeps the full width.
+    <div className="group flex flex-wrap items-center gap-x-3 gap-y-2 px-5 py-4 transition-colors hover:bg-hover sm:flex-nowrap">
+      <Link
+        href={ROUTES.offerDetail(offer.id)}
+        className="min-w-0 basis-full rounded-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:flex-1 sm:basis-0"
+      >
+        <span className="block truncate text-sm font-semibold text-foreground group-hover:text-brand-text">{offer.title}</span>
+        <span className="mt-0.5 block text-xs text-muted-foreground">
           Publicada {formatDate(offer.createdAt)}
           {offer.location && ` · ${offer.location}`}
-        </p>
-      </div>
+        </span>
+      </Link>
 
       <ApplicantCount offerId={offer.id} />
 
@@ -64,14 +68,20 @@ export function OfferRow({ offer }: { offer: JobOfferSummaryResponse }) {
         onSelect={(status) => updateStatus({ id: offer.id, status })}
       />
 
+      <Button asChild variant="outline" size="sm" className="ml-auto text-xs sm:ml-0">
+        <Link href={ROUTES.editOffer(offer.id)} aria-label={`Editar ${offer.title}`}>
+          <Pencil />
+          Editar
+        </Link>
+      </Button>
+
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          {/* Hidden until the row is hovered or focused, so the list stays calm. */}
           <Button
             variant="ghost"
             size="icon-sm"
             aria-label={`Más acciones para ${offer.title}`}
-            className="text-muted-foreground opacity-0 focus-visible:opacity-100 group-hover:opacity-100 data-[state=open]:opacity-100"
+            className="text-muted-foreground"
           >
             <MoreHorizontal />
           </Button>
@@ -82,9 +92,6 @@ export function OfferRow({ offer }: { offer: JobOfferSummaryResponse }) {
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
             <Link href={ROUTES.offerDetail(offer.id)}><Eye />Ver oferta</Link>
-          </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <Link href={ROUTES.editOffer(offer.id)}><Pencil />Editar oferta</Link>
           </DropdownMenuItem>
           <DropdownMenuItem destructive disabled={deleting} onSelect={handleDelete}>
             {deleting ? <Spinner className="size-3.5" /> : <Trash2 />}

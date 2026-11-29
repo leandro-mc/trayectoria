@@ -47,11 +47,10 @@ export function JobOfferForm({ initial, initialInstructions }: JobOfferFormProps
   }, [initialInstructions, setValue])
 
   function onSubmit(data: JobOfferFormValues) {
-    const payload   = formValuesToPayload(data)
-    const onSuccess = () => router.push(ROUTES.offers)
+    const payload = formValuesToPayload(data)
 
-    if (initial) update({ id: initial.id, data: payload }, { onSuccess })
-    else         create(payload, { onSuccess })
+    if (initial) update({ id: initial.id, data: payload }, { onSuccess: () => router.push(ROUTES.offerDetail(initial.id)) })
+    else         create(payload, { onSuccess: () => router.push(ROUTES.offers) })
   }
 
   return (
@@ -65,7 +64,7 @@ export function JobOfferForm({ initial, initialInstructions }: JobOfferFormProps
         <InterviewFields disabled={isPending} />
 
         <div className="flex items-center justify-between pt-2">
-          <Button type="button" variant="outline" size="lg" onClick={() => router.push(ROUTES.offers)} disabled={isPending}>
+          <Button type="button" variant="outline" size="lg" onClick={() => router.push(initial ? ROUTES.offerDetail(initial.id) : ROUTES.offers)} disabled={isPending}>
             Cancelar
           </Button>
           <Button type="submit" size="lg" loading={isPending}>

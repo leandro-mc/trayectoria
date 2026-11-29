@@ -6,6 +6,7 @@ import { useJobOffer } from '../hooks/useJobOffers'
 import { useJobsParams } from '../hooks/useJobsParams'
 import { SaveButton } from './SaveButton'
 import { ApplyButton } from './ApplyButton'
+import { OwnerActions } from './OwnerActions'
 import { CompanyLink } from '@/features/profiles/components/CompanyLink'
 import { useAuthStore } from '@/stores/auth.store'
 import { WORK_MODE_LABELS, JOB_TYPE_LABELS } from '@/config/constants'
@@ -79,13 +80,13 @@ export function JobDetailPanel() {
     benefits:         offer.benefits,
   }
 
-  // Only show tabs that have content
-  const availableTabs = TABS.filter((t) => tabContent[t.key])
+  // Sections that have text, in reading order.
+  const sections = TABS.filter((t) => tabContent[t.key])
 
-  // If current tab lost content after data reload, reset to first available
-  const resolvedTab = tabContent[activeTab]
-    ? activeTab
-    : (availableTabs[0]?.key ?? 'description')
+  // Tabs: the overview plus one per remaining section. A section this offer lacks falls back to the overview.
+  const availableTabs = TABS.filter((t) => t.key === 'description' || tabContent[t.key])
+  const resolvedTab   = tabContent[activeTab] ? activeTab : 'description'
+  const visible       = resolvedTab === 'description' ? sections : sections.filter((s) => s.key === resolvedTab)
 
   return (
     <div className="flex flex-col h-full overflow-hidden">
@@ -147,6 +148,8 @@ export function JobDetailPanel() {
           </div>
         )}
 
+        {isCompany && <OwnerActions offer={offer} />}
+
         {!isCompany && (
           <>
             {/* Action buttons */}
@@ -175,8 +178,8 @@ export function JobDetailPanel() {
           </>
         )}
         {/* Content tabs */}
-        {availableTabs.length > 1 && (
-          <div role="group" aria-label="Contenido de la oferta" className="-mb-px flex">
+        {sections.length > 1 && (
+          <div role="group" aria-label="Contenido de la oferta" className="-mb-px flex overflow-x-auto">
             {availableTabs.map((tab) => (
               <button
                 key={tab.key}
@@ -199,7 +202,7 @@ export function JobDetailPanel() {
 
       {/*  Scrollable content  */}
       <div className="flex-1 overflow-y-auto px-5 py-5 bg-card">
-        {availableTabs.length === 0 ? (
+        {sections.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-center">
             <FileText className="w-8 h-8 text-faint mb-2" />
             <p className="text-sm text-muted-foreground">
@@ -207,15 +210,19 @@ export function JobDetailPanel() {
             </p>
           </div>
         ) : (
-          tabContent[resolvedTab] ? (
-            <div className="text-sm text-secondary-foreground leading-relaxed whitespace-pre-wrap">
-              {tabContent[resolvedTab]}
-            </div>
-          ) : (
-            <p className="text-sm text-muted-foreground italic">
-              Sin información en esta sección
-            </p>
-          )
+          <div className="space-y-6">
+            {visible.map((section) => (
+              <section key={section.key}>
+                {/* The description opens the overview without a heading: its tab already names it. */}
+                {resolvedTab === 'description' && section.key !== 'description' && (
+                  <h3 className="mb-2 text-sm font-semibold text-foreground">{section.label}</h3>
+                )}
+                <p className="text-sm text-secondary-foreground leading-relaxed whitespace-pre-wrap">
+                  {tabContent[section.key]}
+                </p>
+              </section>
+            ))}
+          </div>
         )}
       </div>
     </div>
