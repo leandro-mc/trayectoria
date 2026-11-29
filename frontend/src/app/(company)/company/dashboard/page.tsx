@@ -1,109 +1,128 @@
 'use client'
 
 import Link from 'next/link'
-import { ListChecks, Users, Clock, PlusCircle } from 'lucide-react'
+import { CheckCircle2, Clock, ListChecks, PlusCircle, Users } from 'lucide-react'
+import { BarList } from '@/components/shared/charts/BarList'
+import { ChartCard } from '@/components/shared/charts/ChartCard'
+import { ColumnChart } from '@/components/shared/charts/ColumnChart'
+import { StatTile } from '@/components/shared/charts/StatTile'
 import { PageHeader } from '@/components/shared/layout/PageHeader'
-import { useCompanyStats } from '@/features/company/hooks/useCompany'
-import { ROUTES } from '@/config/routes'
-import { Skeleton } from '@/components/ui/skeleton'
-import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
+import { ErrorAlert } from '@/components/ui/error-alert'
+import { ROUTES } from '@/config/routes'
+import { useApplicationsForOffers } from '@/features/applications/hooks/useJobApplications'
+import { useCompanyStats } from '@/features/company/hooks/useCompany'
+import { countByStatus, countByWeek, percent, plural } from '@/features/dashboard/stats'
+import { useAllMyJobOffers } from '@/features/jobs/hooks/useJobOffers'
 
-function MetricCard({
-  icon: Icon,
-  label,
-  value,
-  href,
-  accent,
-}: {
-  icon:  React.ComponentType<{ className?: string }>
-  label: string
-  value:   number | undefined
-  href?:   string
-  accent?: 'brand' | 'warning' | 'success'
-}) {
-  const iconBg =
-    accent === 'brand'   ? 'bg-brand-tint' :
-    accent === 'warning' ? 'bg-warning-tint' :
-    accent === 'success' ? 'bg-success-tint' :
-    'bg-muted'
-
-  const iconColor =
-    accent === 'brand'   ? 'text-brand-text' :
-    accent === 'warning' ? 'text-warning-text' :
-    accent === 'success' ? 'text-success-text' :
-    'text-muted-foreground'
-
-  const card = (
-    <Card padding="md">
-      <div className="flex items-center justify-between mb-4">
-        <p className="text-sm text-muted-foreground font-medium">
-          {label}
-        </p>
-        <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${iconBg}`}>
-          <Icon className={`w-4 h-4 ${iconColor}`} />
-        </div>
-      </div>
-
-      {value === undefined ? (
-        // Skeleton while loading
-        <Skeleton className="h-8 w-16 rounded-lg" />
-      ) : (
-        <p className="text-3xl font-bold text-foreground tabular-nums">
-          {value.toLocaleString()}
-        </p>
-      )}
-    </Card>
-  )
-
-  if (href) {
-    return <Link href={href}>{card}</Link>
-  }
-  return card
-}
-
-//  Page 
+const TOP_OFFERS = 6
 
 export default function CompanyDashboardPage() {
-  const { data: stats } = useCompanyStats()
+  const stats  = useCompanyStats()
+  const offers = useAllMyJobOffers()
+  const { applications, isLoading, isError } = useApplicationsForOffers((offers.data ?? []).map((o) => o.id))
+
+  const loading  = offers.isLoading || isLoading
+  const total    = applications.length
+  const accepted = applications.filter((a) => a.status === 'ACCEPTED').length
+
+  const byStatus = countByStatus(applications)
+  const byWeek   = countByWeek(applications)
+  const byOffer  = (offers.data ?? [])
+    .map((offer) => {
+      const value = applications.filter((a) => a.jobOfferId === offer.id).length
+      return {
+        key: String(offer.id),
+        label: offer.title,
+        value,
+        href: ROUTES.offerApplications(offer.id),
+        tooltip: `${offer.title}: ${plural(value, 'postulación', 'postulaciones')}`,
+      }
+    })
+    .sort((a, b) => b.value - a.value)
+    .slice(0, TOP_OFFERS)
 
   return (
     <div>
       <PageHeader
-        title="Dashboard"
-        description="Resumen de tu actividad"
+        title="Inicio"
+        description={
+          stats.data && offers.data
+            ? `Recibiste ${plural(stats.data.totalApplications, 'postulación', 'postulaciones')} en ${plural(offers.data.length, 'oferta publicada', 'ofertas publicadas')}.`
+            : 'Resumen de tu actividad'
+        }
+        className="mb-6"
         actions={
           <Button asChild>
             <Link href={ROUTES.newOffer}>
-              <PlusCircle className="w-4 h-4" />
+              <PlusCircle />
               Nueva oferta
             </Link>
           </Button>
         }
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <MetricCard
-          icon={ListChecks}
-          label="Ofertas activas"
-          value={stats?.activeOffers}
-          href={ROUTES.offers}
-          accent="success"
+      {(stats.isError || offers.isError || isError) && (
+        <ErrorAlert className="mb-4">Algunos datos no se pudieron cargar. Recargá la página para reintentar.</ErrorAlert>
+      )}
+
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatTile
+          icon={ListChecks} tone="success" label="Ofertas activas" href={ROUTES.offers}
+          value={stats.data?.activeOffers}
+          hint={offers.data ? `de ${offers.data.length} en total` : undefined}
         />
-        <MetricCard
-          icon={Users}
-          label="Total postulaciones"
-          value={stats?.totalApplications}
-          href={ROUTES.offers}
-          accent="brand"
+        <StatTile
+          icon={Users} tone="brand" label="Total postulaciones" href={ROUTES.offers}
+          value={stats.data?.totalApplications}
+          hint="recibidas"
         />
-        <MetricCard
-          icon={Clock}
-          label="Sin revisar"
-          value={stats?.pendingApplications}
-          href={ROUTES.offers}
-          accent="warning"
+        <StatTile
+          icon={Clock} tone="warning" label="Sin revisar" href={ROUTES.offers}
+          value={stats.data?.pendingApplications}
+          hint="esperan tu respuesta"
         />
+        <StatTile
+          icon={CheckCircle2} label="Aceptadas" href={ROUTES.offers}
+          value={loading ? undefined : accepted}
+          hint={`${percent(accepted, total)}% de las recibidas`}
+        />
+      </div>
+
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <ChartCard
+          title="Postulaciones por estado"
+          description="Cómo va la selección en todas tus ofertas"
+          loading={loading}
+          isEmpty={total === 0}
+          emptyText="Todavía no recibiste postulaciones."
+          table={{ head: ['Estado', 'Postulaciones'], rows: byStatus.map((s) => [s.label, s.value]) }}
+        >
+          <BarList items={byStatus} />
+        </ChartCard>
+
+        <ChartCard
+          title="Postulaciones recibidas"
+          description="Por semana, en las últimas 8 semanas"
+          loading={loading}
+          isEmpty={byWeek.every((w) => w.value === 0)}
+          emptyText="No recibiste postulaciones en las últimas 8 semanas."
+          table={{ head: ['Semana', 'Postulaciones'], rows: byWeek.map((w) => [w.label, w.value]) }}
+        >
+          <ColumnChart items={byWeek} />
+        </ChartCard>
+
+        <ChartCard
+          title="Ofertas con más postulantes"
+          description="Tocá una barra para ver sus postulantes"
+          loading={loading}
+          isEmpty={byOffer.length === 0}
+          emptyText="Publicá una oferta para empezar a recibir postulaciones."
+          table={{ head: ['Oferta', 'Postulaciones'], rows: byOffer.map((o) => [o.label, o.value]) }}
+          className="lg:col-span-2"
+        >
+          <BarList items={byOffer} />
+        </ChartCard>
       </div>
     </div>
   )
