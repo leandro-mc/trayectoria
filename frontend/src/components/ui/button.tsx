@@ -22,7 +22,7 @@ const buttonVariants = cva(
           "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost:
           "hover:bg-accent hover:text-accent-foreground",
-        // text-brand-text, not text-primary: the dark-mode fill (brand-500) is only 3.8:1 as text.
+        // text-brand-text, not text-primary: the dark-mode fill is only about 3:1 as text.
         link: "text-brand-text underline-offset-4 hover:underline",
       },
       size: {

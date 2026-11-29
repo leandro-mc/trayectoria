@@ -21,8 +21,9 @@ Step `600` is exactly `#932A2B`; the rest of the scale is built around it and st
 |---|---|---|---|---|---|---|---|---|---|---|
 | Hex | `#FFF4F3` | `#FEE7E4` | `#FACDC8` | `#F5A6A0` | `#E67A74` | `#C84746` | **`#932A2B`** | `#762222` | `#5A1919` | `#3D1110` |
 
-`#932A2B` is 8.1:1 on white but only about 2.3:1 on dark surfaces, so the dark theme lifts the brand: fills use
-`500` (white text 4.7:1) and text and links use `400` (6.3:1 on the card).
+`#932A2B` is 8.1:1 on white but only about 2.2:1 on dark surfaces, so the dark theme has two matte wine steps of
+its own: `wine-500` `#AA4147` for fills (3:1 on the card, white text 5.9:1) and `wine-300` `#CF878C` for text,
+links and focus (6.4:1 on the card). The logo mark keeps `#932A2B` in both themes, matching the tab icon.
 
 ### Neutrals are achromatic
 
@@ -63,6 +64,7 @@ written once is correct in both themes.
 | `bg-success-tint` `text-success-text` `bg-success` | success; `bg-success` is for dots and bars |
 | `bg-warning-tint` `text-warning-text` `bg-warning` | warning, same split |
 | `bg-scrim` | modal backdrop |
+| `chrome` (class) | sidebar and bars: a soft step away from the content. It re-points `card`, `hover`, `border` and `brand-tint` for everything inside, so components there use the usual classes |
 
 Why two names for the same hue (`destructive` vs `danger-text`)? A fill needs enough contrast against the white
 label on it, text needs enough contrast against the surface behind it; in dark mode those are different shades.
@@ -120,7 +122,8 @@ all-caps tracking labels.
 | Status chip / dot / change-status menu | `data/StatusBadge` (+ `StatusDot`), `data/StatusMenu`; driven by the `*_TONE` maps in `config/constants.ts` |
 | Photo or initials, with upload | `data/Avatar`, `data/AvatarUpload` |
 | Sidebar, shell, bottom bar | `layout/Sidebar`, `layout/AppShell`, `layout/MobileBottomNav`; routes come from `config/navigation.ts` |
-| List + detail with mobile back button | `layout/MasterDetail`, `layout/DetailPlaceholder` |
+| List + detail (one at a time on phones) | `layout/MasterDetail`, `layout/DetailPlaceholder` |
+| Back button + breadcrumb | `layout/Breadcrumbs` (already in `AppHeader` and `PublicNavbar`; see Navigation) |
 | Page title row | `layout/PageHeader` |
 | Empty state, page/card/form/job skeletons | `feedback/EmptyState`, `feedback/PageSkeleton` (`CardSkeleton`, `FormSkeleton`, `JobCardSkeleton`) |
 | Logo, decorative icon square, Google "G" | `brand/Logo`, `brand/IconTile`, `brand/GoogleIcon` |
@@ -143,6 +146,24 @@ const form = useForm<Values>({ resolver: zodResolver(schema) })
   </form>
 </FormProvider>
 ```
+
+## Navigation
+
+The header always shows **a back button and a breadcrumb**. Pages never add their own "back" buttons.
+
+- The trail is **the way the user came**, so back returns to the previous view (a company profile opened from
+  "Mis postulaciones" goes back there). On a reload or a shared link it is rebuilt from the address.
+- **Picking a section in a menu** (sidebar, bottom bar, logo, account menu, AI tabs) starts a new trail:
+  use `useMenuNavigation()` on such links. The sidebar highlights the section the trail is in.
+- Arriving at a view already in the trail goes back to it (no loops); picking another item of the same list
+  replaces the open one.
+- **What was on screen is restored:** filters, search, page and selection live in the query string
+  (`useQueryState()`), not in component state.
+- A new route needs an entry in `describeLocation` (`lib/navigation/trail.ts`). A page showing a named entity
+  calls `useEntityTitle('offer:3', offer?.title)` so the breadcrumb shows its name.
+- After saving a form use `useGoBack()`, which returns to where the user came from.
+- An offer can be expanded from the split screen (`view=full`). Links to an offer from anywhere else use
+  `ROUTES.offerFullScreen`, so the user is not moved into the job search.
 
 ## Conventions
 

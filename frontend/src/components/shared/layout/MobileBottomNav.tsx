@@ -2,38 +2,19 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
-import { LogOut, MoreHorizontal, Moon, Monitor, Sun } from 'lucide-react'
+import { usePathname } from 'next/navigation'
+import { MoreHorizontal } from 'lucide-react'
 import { Modal, ModalClose, ModalTitle } from '@/components/shared/overlays/Modal'
-import { NAV_ITEMS, getActiveHref } from '@/config/navigation'
-import { ROUTES } from '@/config/routes'
+import { NAV_ITEMS, getActiveHref, type NavItem } from '@/config/navigation'
+import { useActiveSection, useMenuNavigation } from '@/lib/navigation/hooks'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth.store'
-import { useUIStore, type Theme } from '@/stores/ui.store'
-
-// Tapping the appearance row cycles through the three themes.
-const THEMES: Record<Theme, { next: Theme; icon: typeof Sun; label: string }> = {
-  light:  { next: 'dark',   icon: Sun,     label: 'Claro'   },
-  dark:   { next: 'system', icon: Moon,    label: 'Oscuro'  },
-  system: { next: 'light',  icon: Monitor, label: 'Sistema' },
-}
 
 const TAB = 'flex h-full flex-1 flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors'
 
-function MoreSheet({ onClose }: { onClose: () => void }) {
-  const router   = useRouter()
-  const user     = useAuthStore((s) => s.user)
-  const logout   = useAuthStore((s) => s.logout)
-  const theme    = useUIStore((s) => s.theme)
-  const setTheme = useUIStore((s) => s.setTheme)
-
-  const { next, icon: ThemeIcon, label } = THEMES[theme]
-
-  function handleLogout() {
-    logout()
-    onClose()
-    router.replace(ROUTES.login)
-  }
+/** The destinations that do not fit in the bottom bar. */
+function MoreSheet({ items, onClose }: { items: readonly NavItem[]; onClose: () => void }) {
+  const fromMenu = useMenuNavigation()
 
   return (
     <Modal open onClose={onClose} variant="bottom">
@@ -41,38 +22,24 @@ function MoreSheet({ onClose }: { onClose: () => void }) {
       <ModalClose className="absolute right-4 top-3" />
 
       <div className="border-b border-border-soft px-5 py-4">
-        <p className="text-xs text-muted-foreground">
-          {user?.role === 'CANDIDATE' ? 'Candidato' : 'Empresa'}
-        </p>
-        <ModalTitle className="mt-0.5 truncate font-sans text-sm font-semibold text-foreground">
-          {user?.email}
-        </ModalTitle>
+        <ModalTitle className="font-sans text-sm font-semibold text-foreground">Más opciones</ModalTitle>
       </div>
 
-      <div className="space-y-1 px-3 py-3">
-        <button
-          onClick={() => setTheme(next)}
-          className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors hover:bg-hover"
-        >
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-muted">
-            <ThemeIcon className="size-4 text-body" aria-hidden="true" />
-          </span>
-          <span>
-            <span className="block text-sm font-medium text-foreground">Apariencia</span>
-            <span className="block text-xs text-muted-foreground">{label}: tocá para cambiar</span>
-          </span>
-        </button>
-
-        <button
-          onClick={handleLogout}
-          className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors hover:bg-danger-tint"
-        >
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-danger-tint">
-            <LogOut className="size-4 text-destructive" aria-hidden="true" />
-          </span>
-          <span className="text-sm font-medium text-destructive">Cerrar sesión</span>
-        </button>
-      </div>
+      <nav aria-label="Más opciones" className="space-y-1 px-3 py-3">
+        {items.map(({ href, icon: Icon, label }) => (
+          <Link
+            key={href}
+            href={href}
+            onClick={(event) => { fromMenu(href)(event); onClose() }}
+            className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-foreground transition-colors hover:bg-hover"
+          >
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-muted">
+              <Icon className="size-4 text-body" aria-hidden="true" />
+            </span>
+            {label}
+          </Link>
+        ))}
+      </nav>
     </Modal>
   )
 }
@@ -82,12 +49,15 @@ export function MobileBottomNav() {
   const pathname = usePathname()
   const role     = useAuthStore((s) => s.user?.role)
 
-  const items      = NAV_ITEMS[role === 'COMPANY' ? 'COMPANY' : 'CANDIDATE'].filter((i) => i.mobile)
-  const activeHref = getActiveHref(pathname, items, { mobile: true })
+  const all        = NAV_ITEMS[role === 'COMPANY' ? 'COMPANY' : 'CANDIDATE']
+  const items      = all.filter((i) => i.mobile)
+  const section    = useActiveSection()
+  const fromMenu   = useMenuNavigation()
+  const activeHref = getActiveHref(section ?? pathname, items, { mobile: true })
 
   return (
     <>
-      <nav aria-label="Principal" className="shrink-0 border-t border-border bg-card pb-safe lg:hidden">
+      <nav aria-label="Principal" className="chrome shrink-0 border-t border-border bg-card pb-safe lg:hidden">
         <div className="flex h-16 items-center">
           {items.map(({ href, icon: Icon, mobile }) => {
             const isActive = href === activeHref
@@ -95,6 +65,7 @@ export function MobileBottomNav() {
               <Link
                 key={href}
                 href={href}
+                onClick={fromMenu(href)}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(TAB, isActive ? 'text-brand-text' : 'text-body hover:text-foreground')}
               >
@@ -114,7 +85,7 @@ export function MobileBottomNav() {
         </div>
       </nav>
 
-      {sheetOpen && <MoreSheet onClose={() => setSheetOpen(false)} />}
+      {sheetOpen && <MoreSheet items={all.filter((i) => !i.mobile)} onClose={() => setSheetOpen(false)} />}
     </>
   )
 }

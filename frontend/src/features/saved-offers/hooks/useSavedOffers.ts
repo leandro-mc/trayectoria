@@ -1,12 +1,14 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { savedOffersApi } from '../api/saved-offers.api'
 import { QUERY_KEYS } from '@/config/query-keys'
+import { fetchAllPages } from '@/lib/api/fetch-all-pages'
 import { useAuthStore } from '@/stores/auth.store'
 
-export function useSavedOffers(page = 0) {
+/** Every saved offer, so they can be searched and charted as a whole. */
+export function useAllSavedOffers() {
   return useQuery({
-    queryKey: [...QUERY_KEYS.savedOffers.all, page],
-    queryFn:  () => savedOffersApi.getAll({ page, size: 10 }),
+    queryKey: [...QUERY_KEYS.savedOffers.all, 'all'],
+    queryFn:  () => fetchAllPages(savedOffersApi.getAll),
   })
 }
 

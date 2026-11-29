@@ -1,35 +1,32 @@
 // Right panel for AI mode = 'cv'.
-// Auto-generates a CV for the selected job on mount (or shows existing one).
+// Shows the latest CV for the selected job, generating one if there is none yet.
 
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { AxiosError } from 'axios'
 import { RefreshCw, FileText } from 'lucide-react'
 import { useCandidateProfile } from '@/features/candidate/hooks/useCandidate'
-import {
-  useLatestCurriculum,
-  useGenerateCurriculum,
-} from '@/features/ai/curricula/hooks/useCurricula'
+import { useLatestCurriculum, useGenerateCurriculum } from '@/features/ai/curricula/hooks/useCurricula'
 import { CurriculumDisplay } from '@/features/ai/curricula/components/CurriculumDisplay'
+import type { GeneratedCurriculumResponse } from '@/features/ai/curricula/types/curricula.types'
+import { AIError } from '@/features/ai/components/AIError'
+import { useLatestMutation } from '@/features/ai/hooks/useLatestMutation'
+import { aiErrorMessage } from '@/features/ai/utils'
 import { useJobsParams } from '../hooks/useJobsParams'
-import { useQueryClient } from '@tanstack/react-query'
 import { QUERY_KEYS } from '@/config/query-keys'
 import { Skeleton, SkeletonLines } from '@/components/ui/skeleton'
 import { IconTile } from '@/components/shared/brand/IconTile'
+import { SimulatedAiNote } from '@/components/shared/feedback/SimulatedAiNote'
+import { ErrorAlert } from '@/components/ui/error-alert'
 import { Button } from '@/components/ui/button'
 
-//  Module-level guard 
-// Tracks jobOfferIds for which a generate call is already in flight.
-// A plain component ref would be reset on React StrictMode's second mount;
-// a module-level Set persists for the entire browser session.
-// It is cleared on success/error so the user can regenerate if needed.
-const generationInFlight = new Set<number>()
-
-//  Loading skeleton 
+//  Loading skeleton
 
 function GeneratingSkeleton({ label }: { label: string }) {
   return (
-    <div className="p-5">
+    <div role="status" className="p-5">
       <div className="flex items-center gap-2 mb-5">
         <IconTile icon={FileText} size="sm" className="animate-pulse rounded-full" />
         <span className="text-sm font-medium text-brand-text animate-pulse">
@@ -45,7 +42,7 @@ function GeneratingSkeleton({ label }: { label: string }) {
   )
 }
 
-//  Panel 
+//  Panel
 
 export function JobCVPanel() {
   const { selectedId } = useJobsParams()
@@ -55,88 +52,41 @@ export function JobCVPanel() {
 
   // Candidate userId is needed for the /curricula/latest endpoint.
   // Profile is cached after first visit — this rarely makes a network request.
-  const { data: profile, isLoading: profileLoading } = useCandidateProfile()
-  const candidateId = profile?.userId ?? null
+  const profile     = useCandidateProfile()
+  const candidateId = profile.data?.userId ?? null
 
-  const {
-    data:      latestCV,
-    isLoading: loadingLatest,
-    isError:   notFound,        // true when backend returns 404
-  } = useLatestCurriculum(candidateId, jobOfferId)
+  const latest   = useLatestCurriculum(candidateId, jobOfferId)
+  const notFound = latest.error instanceof AxiosError && latest.error.response?.status === 404
 
-  const { mutate: generate, isPending: generating } = useGenerateCurriculum()
+  const { mutate: generate } = useGenerateCurriculum(jobOfferId)
+  const attempt    = useLatestMutation<GeneratedCurriculumResponse>(QUERY_KEYS.curricula.generate(jobOfferId))
+  const generating = attempt?.status === 'pending'
 
-  // Only set to true when the generate call itself fails (network error, 500, etc.)
-  // — NOT when the CV simply doesn't exist yet. This prevents the error message
-  // from flashing while the auto-generate effect hasn't fired yet.
-  const [generationFailed, setGenerationFailed] = useState(false)
-
-  // Tracks whether we've kicked off a regenerate in the current session
-  const regenRef = useRef(false)
-
-  //  Auto-generate when no CV exists 
+  //  Auto-generate when no CV exists
   useEffect(() => {
-    // Wait until we know whether a CV exists
-    if (profileLoading || loadingLatest) return
-    // A CV already exists — nothing to do
-    if (latestCV) return
-    // Only trigger when the query confirmed "not found"
     if (!notFound) return
-    // Module-level guard: prevents the second StrictMode mount from firing again
-    if (generationInFlight.has(jobOfferId)) return
+    // Read the cache directly: one attempt per offer, even across StrictMode's double effect
+    // or a reopened panel. A failed one is retried only from the button.
+    const attempted = queryClient.getMutationCache()
+      .find({ mutationKey: QUERY_KEYS.curricula.generate(jobOfferId), exact: true })
+    if (!attempted) generate()
+  }, [notFound, jobOfferId, generate, queryClient])
 
-    generationInFlight.add(jobOfferId)
+  //  Derived state
+  const cv        = latest.data ?? attempt?.data
+  const loadError = profile.error ?? (notFound ? null : latest.error)
+  const failure =
+    attempt?.status === 'error'
+      ? aiErrorMessage(attempt.error, 'No se pudo generar el currículum. Verificá que tu perfil esté completo.')
+      : loadError
+        ? 'No se pudo cargar tu currículum. Intentá de nuevo.'
+        : null
 
-    generate(
-      { jobOfferId },
-      {
-        onSuccess: () => {
-          generationInFlight.delete(jobOfferId)
-        },
-        onError: () => {
-          generationInFlight.delete(jobOfferId)
-          setGenerationFailed(true)
-        },
-      },
-    )
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [profileLoading, loadingLatest, !!latestCV, notFound, jobOfferId])
-
-  //  Reset state when job changes 
-  useEffect(() => {
-    setGenerationFailed(false)
-    regenRef.current = false
-  }, [jobOfferId])
-
-  //  Regenerate handler 
-  function handleRegenerate() {
-    if (generating || regenRef.current) return
-    regenRef.current = true
-    setGenerationFailed(false)
-
-    generate(
-      { jobOfferId },
-      {
-        onSuccess: () => {
-          regenRef.current = false
-          if (candidateId != null) {
-            void queryClient.invalidateQueries({
-              queryKey: QUERY_KEYS.curricula.latest(candidateId, jobOfferId),
-            })
-          }
-        },
-        onError: () => {
-          regenRef.current = false
-          setGenerationFailed(true)
-        },
-      },
-    )
+  function retry() {
+    if (profile.error)  void profile.refetch()
+    else if (loadError) void latest.refetch()
+    else                generate()
   }
-
-  //  Derived state 
-  const showContent  = !!latestCV && !generating
-  const showError    = generationFailed && !generating
-  const showSkeleton = !showContent && !showError
 
   return (
     <div className="flex flex-col h-full bg-card">
@@ -150,15 +100,14 @@ export function JobCVPanel() {
           </span>
         </div>
 
-        {showContent && (
+        {cv && !generating && (
           <Button
             variant="outline"
             size="sm"
-            onClick={handleRegenerate}
-            disabled={generating}
+            onClick={() => generate()}
             className="text-muted-foreground hover:text-foreground"
           >
-            <RefreshCw className={`w-3 h-3 ${generating ? 'animate-spin' : ''}`} />
+            <RefreshCw className="w-3 h-3" />
             Regenerar
           </Button>
         )}
@@ -166,37 +115,21 @@ export function JobCVPanel() {
 
       {/* Content */}
       <div className="flex-1 min-h-0 overflow-y-auto">
-        {showSkeleton && (
-          <GeneratingSkeleton
-            label={
-              generating
-                ? 'Generando tu currículum personalizado…'
-                : 'Buscando currículum existente…'
-            }
-          />
-        )}
-
-        {showContent && (
+        {generating ? (
+          <GeneratingSkeleton label="Generando tu currículum personalizado…" />
+        ) : cv ? (
           <div className="px-5 py-4">
-            <CurriculumDisplay content={latestCV!.content} compact />
+            {/* A failed regeneration keeps the previous CV on screen. */}
+            {failure && <ErrorAlert className="mb-3">{failure}</ErrorAlert>}
+            <SimulatedAiNote kind="cv" className="mb-3" />
+            <CurriculumDisplay content={cv.content} compact />
           </div>
-        )}
-
-        {showError && (
-          <div className="flex flex-col items-center justify-center h-full gap-3 p-6 text-center">
-            <p className="text-sm text-muted-foreground">
-              No se pudo generar el currículum. Verificá que tu perfil esté completo.
-            </p>
-            <Button
-              onClick={handleRegenerate}
-              disabled={generating}>
-              <RefreshCw className="w-4 h-4" />
-              Reintentar
-            </Button>
-          </div>
+        ) : failure ? (
+          <AIError message={failure} onRetry={retry} />
+        ) : (
+          <GeneratingSkeleton label="Buscando currículum existente…" />
         )}
       </div>
     </div>
   )
 }
-

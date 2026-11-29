@@ -1,4 +1,5 @@
 import { apiClient } from '@/lib/api/client'
+import { UPLOAD_TIMEOUT_MS } from '@/lib/utils/image-upload'
 import type {
   CompanyProfileResponse,
   UpdateCompanyProfileRequest,
@@ -25,6 +26,7 @@ export const companyApi = {
     return apiClient
       .patch<LogoResponse>('/companies/me/logo', form, {
         headers: { 'Content-Type': 'multipart/form-data' },
+        timeout: UPLOAD_TIMEOUT_MS,
       })
       .then((r) => r.data)
   },

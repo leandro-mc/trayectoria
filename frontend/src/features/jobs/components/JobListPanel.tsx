@@ -1,6 +1,6 @@
 'use client'
 
-import { Search, SlidersHorizontal, X } from 'lucide-react'
+import { SlidersHorizontal, X } from 'lucide-react'
 import { useJobOffers } from '../hooks/useJobOffers'
 import { useJobsParams } from '../hooks/useJobsParams'
 import { JobOfferCard } from './JobOfferCard'
@@ -9,13 +9,10 @@ import { useAuthStore } from '@/stores/auth.store'
 import { WORK_MODE_LABELS, JOB_TYPE_LABELS } from '@/config/constants'
 import type { WorkMode, JobType } from '@/types/global.types'
 import { JobCardSkeleton } from '@/components/shared/feedback/PageSkeleton'
-import { FilterChip } from '@/components/shared/data/FilterChip'
+import { FilterChip, FilterChipRow } from '@/components/shared/data/FilterChip'
+import { SearchInput } from '@/components/shared/forms/SearchInput'
 import { CompactPagination } from '@/components/shared/data/Pagination'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-
-//  Skeleton 
-
 
 //  Component 
 
@@ -50,38 +47,25 @@ export function JobListPanel() {
     <div className="flex flex-col h-full">
 
       {/*  Search + filters  */}
-      <div className="px-3 pt-3 pb-2 space-y-2 border-b border-border-soft shrink-0 bg-card">
+      <div className="px-3 pt-3 pb-2 space-y-1.5 border-b border-border-soft shrink-0 bg-card">
 
         {/* Search */}
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
-          <Input
-            type="text"
-            value={keyword}
-            onChange={(e) => setFilter('q', e.target.value)}
-            placeholder="Buscar por título..." className="h-9 pl-9 pr-8 bg-muted"
-          />
-          {keyword && (
-            <button
-              type="button"
-              onClick={() => setFilter('q', '')}
-              aria-label="Borrar búsqueda"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-            >
-              <X className="size-3.5" aria-hidden="true" />
-            </button>
-          )}
-        </div>
+        <SearchInput
+          value={keyword}
+          onChange={(value) => setFilter('q', value)}
+          placeholder="Buscar por título..."
+          label="Buscar ofertas por título"
+        />
 
         {/* Filter pills — iterate over typed constants */}
-        <div className="flex gap-1.5 overflow-x-auto pb-0.5 scrollbar-none">
+        <FilterChipRow label="Filtrar ofertas">
           {(Object.keys(WORK_MODE_LABELS) as WorkMode[]).map((value) => (
             <FilterChip key={value} active={workMode === value} onClick={() => setFilter('workMode', workMode === value ? '' : value)}>
               {WORK_MODE_LABELS[value]}
               </FilterChip>
           ))}
 
-          <span className="w-px bg-border shrink-0" />
+          <span aria-hidden="true" className="h-5 w-px shrink-0 bg-border" />
 
           {(Object.keys(JOB_TYPE_LABELS) as JobType[]).map((value) => (
             <FilterChip key={value} active={jobType === value} onClick={() => setFilter('jobType', jobType === value ? '' : value)}>
@@ -94,13 +78,13 @@ export function JobListPanel() {
               variant="ghost"
               size="xs"
               onClick={clearFilters}
-              className="rounded-full border border-danger-border text-danger-text hover:bg-danger-tint hover:text-danger-text"
+              className="shrink-0 rounded-full border border-danger-border text-danger-text hover:bg-danger-tint hover:text-danger-text"
             >
               <X />
               Limpiar
             </Button>
           )}
-        </div>
+        </FilterChipRow>
 
         {/* Results count */}
         <div className="flex items-center justify-between h-5">

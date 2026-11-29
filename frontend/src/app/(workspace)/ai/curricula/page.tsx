@@ -3,6 +3,7 @@
 import { Suspense } from 'react'
 import { FileText, Trash2 } from 'lucide-react'
 import { DetailPlaceholder, MasterDetail } from '@/components/shared/layout/MasterDetail'
+import { SimulatedAiNote } from '@/components/shared/feedback/SimulatedAiNote'
 import { Button } from '@/components/ui/button'
 import { SkeletonLines } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
@@ -10,10 +11,12 @@ import { AILeftPanel } from '@/features/ai/components/AILeftPanel'
 import { CurriculumDisplay } from '@/features/ai/curricula/components/CurriculumDisplay'
 import { useCurriculum, useDeleteCurriculum } from '@/features/ai/curricula/hooks/useCurricula'
 import { useAIParams } from '@/features/ai/hooks/useAIParams'
+import { useEntityTitle } from '@/lib/navigation/hooks'
 
 function CurriculumPanel({ id, onClear }: { id: number; onClear: () => void }) {
   const { data: cv, isLoading } = useCurriculum(id)
   const { mutate: remove, isPending: deleting } = useDeleteCurriculum()
+  useEntityTitle(`curriculum:${id}`, cv && (cv.jobOfferTitle ?? 'Currículum general'))
 
   if (isLoading || !cv) {
     return (
@@ -42,6 +45,7 @@ function CurriculumPanel({ id, onClear }: { id: number; onClear: () => void }) {
         </Button>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+        <SimulatedAiNote kind="cv" className="mb-3" />
         <CurriculumDisplay content={cv.content} compact />
       </div>
     </div>
@@ -54,7 +58,6 @@ function CurriculaPageContent() {
   return (
     <MasterDetail
       hasSelection={selectedId !== null}
-      onBack={clearSelection}
       list={<AILeftPanel section="curricula" selectedId={selectedId} onSelect={selectItem} />}
       detail={selectedId !== null && <CurriculumPanel id={selectedId} onClear={clearSelection} />}
       placeholder={<DetailPlaceholder icon={FileText}>Seleccioná un currículum para verlo</DetailPlaceholder>}

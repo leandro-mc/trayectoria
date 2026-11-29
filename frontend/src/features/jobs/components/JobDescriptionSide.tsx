@@ -6,12 +6,15 @@ import { MapPin, Briefcase, Wifi } from 'lucide-react'
 import { useJobOffer } from '../hooks/useJobOffers'
 import { useJobsParams } from '../hooks/useJobsParams'
 import { WORK_MODE_LABELS, JOB_TYPE_LABELS } from '@/config/constants'
-import { BackButton } from '@/components/shared/layout/BackButton'
+import { CompanyLink } from '@/features/profiles/components/CompanyLink'
+import { CompanyLogo } from '@/components/shared/data/CompanyLogo'
+import { useEntityTitle } from '@/lib/navigation/hooks'
 import { Skeleton, SkeletonLines } from '@/components/ui/skeleton'
 
 export function JobDescriptionSide() {
-  const { selectedId, goBackToDetail } = useJobsParams()
-  const { data: offer, isLoading }     = useJobOffer(selectedId)
+  const { selectedId }             = useJobsParams()
+  const { data: offer, isLoading } = useJobOffer(selectedId)
+  useEntityTitle(offer ? `offer:${offer.id}` : null, offer?.title)
 
   if (isLoading) {
     return (
@@ -30,14 +33,17 @@ export function JobDescriptionSide() {
 
       {/* Header */}
       <div className="px-5 pt-4 pb-4 border-b border-border bg-card shrink-0">
-        <BackButton onClick={goBackToDetail}>Volver al detalle</BackButton>
-
-        <p className="text-xs font-medium text-muted-foreground mb-0.5">
-          {offer.companyName ?? 'Empresa'}
-        </p>
-        <h2 className="text-sm font-bold text-foreground leading-snug">
-          {offer.title}
-        </h2>
+        <div className="flex items-start gap-3">
+          {offer.companyLogoUrl && <CompanyLogo imageUrl={offer.companyLogoUrl} className="size-10" />}
+          <div className="min-w-0">
+            <p className="text-xs font-medium mb-0.5">
+              <CompanyLink companyId={offer.companyId} name={offer.companyName} />
+            </p>
+            <h2 className="text-sm font-bold text-foreground leading-snug">
+              {offer.title}
+            </h2>
+          </div>
+        </div>
 
         <div className="flex flex-wrap gap-2 mt-2">
           {offer.location && (

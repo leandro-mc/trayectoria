@@ -2,14 +2,16 @@
 
 import { useRef } from 'react'
 import { Camera } from 'lucide-react'
-import { Avatar } from './Avatar'
+import { ZoomableAvatar } from './ZoomableAvatar'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
+import { IMAGE_TYPES } from '@/lib/utils/image-upload'
 
 interface AvatarUploadProps {
   name:       string
   imageUrl?:  string | null
   shape?:     'circle' | 'rounded'
+  fit?:       'cover' | 'contain'
   uploading:  boolean
   /** Accessible name of the camera button ("Cambiar foto", "Cambiar logo"). */
   label:      string
@@ -17,12 +19,12 @@ interface AvatarUploadProps {
 }
 
 /** Large avatar with a camera button that opens the file picker. */
-export function AvatarUpload({ name, imageUrl, shape, uploading, label, onSelect }: AvatarUploadProps) {
+export function AvatarUpload({ name, imageUrl, shape, fit, uploading, label, onSelect }: AvatarUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null)
 
   return (
     <div className="relative shrink-0">
-      <Avatar name={name} imageUrl={imageUrl} size="lg" shape={shape} />
+      <ZoomableAvatar name={name} imageUrl={imageUrl} size="lg" shape={shape} fit={fit} />
 
       <Button
         type="button"
@@ -38,7 +40,7 @@ export function AvatarUpload({ name, imageUrl, shape, uploading, label, onSelect
       <input
         ref={inputRef}
         type="file"
-        accept="image/*"
+        accept={IMAGE_TYPES.join(',')}
         className="hidden"
         onChange={(e) => {
           const file = e.target.files?.[0]

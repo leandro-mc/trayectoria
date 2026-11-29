@@ -7,11 +7,18 @@ export const ROUTES = {
   registerCandidate: '/register/candidate' as const,
   registerCompany:   '/register/company' as const,
   publicJobs:        '/jobs' as const,
-  publicJob:         (id: number) => `/jobs?id=${id}` as const,
+  /** An offer on its own, for links from outside the job board. */
+  offerFullScreen:   (id: number) => `/jobs?id=${id}&view=full` as const,
 
-  //  Candidate 
+  //  Public profiles
+  companyPublic:   (id: number) => `/companies/${id}` as const,
+  /** Companies only, for candidates who applied to their offers. */
+  candidatePublic: (id: number) => `/candidates/${id}` as const,
+
+  //  Candidate
   dashboard:    '/dashboard' as const,
   profile:      '/profile' as const,
+  editProfile:  '/profile/edit' as const,
   jobs:         '/jobs' as const,
   applications: '/applications' as const,
   saved:        '/saved' as const,
@@ -23,6 +30,7 @@ export const ROUTES = {
   //  Company 
   companyDashboard:  '/company/dashboard' as const,
   companyProfile:    '/company/profile' as const,
+  editCompanyProfile: '/company/profile/edit' as const,
   offers:            '/company/offers' as const,
   newOffer:          '/company/offers/new' as const,
   offerDetail:       (id: number) => `/company/offers/${id}` as const,

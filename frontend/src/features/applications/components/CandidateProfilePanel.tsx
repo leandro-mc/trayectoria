@@ -4,7 +4,10 @@
 
 'use client'
 
-import { Mail, FileText } from 'lucide-react'
+import Link from 'next/link'
+import { Mail, FileText, UserRound } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { ROUTES } from '@/config/routes'
 import { useCurriculum, useBaseCurriculum,} from '@/features/ai/curricula/hooks/useCurricula'
 import { CurriculumDisplay } from '@/features/ai/curricula/components/CurriculumDisplay'
 import { formatDate } from '@/lib/utils/date'
@@ -102,7 +105,9 @@ export function CandidateProfilePanel({ application }: CandidateProfilePanelProp
 
           <div className="flex-1 min-w-0">
             <h2 className="text-base font-bold text-foreground truncate">
-              {fullName}
+              <Link href={ROUTES.candidatePublic(candidateId)} className="hover:text-brand-text hover:underline">
+                {fullName}
+              </Link>
             </h2>
             {email && (
               <a
@@ -121,6 +126,12 @@ export function CandidateProfilePanel({ application }: CandidateProfilePanelProp
           <span className="text-xs text-muted-foreground">
             Postulado {formatDate(appliedAt)}
           </span>
+          <Button asChild variant="brand" size="sm" className="ml-auto text-xs">
+            <Link href={ROUTES.candidatePublic(candidateId)}>
+              <UserRound />
+              Ver perfil completo
+            </Link>
+          </Button>
         </div>
       </div>
 

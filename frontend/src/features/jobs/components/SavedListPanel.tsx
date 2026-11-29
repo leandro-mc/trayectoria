@@ -1,19 +1,24 @@
-// Left panel for /saved — list of saved offers.
-// No search/filter: the user already curated this list intentionally.
+// Left panel for /saved — list of saved offers, with a search box.
 // "Quitar" unsaves without leaving the panel.
 'use client'
 
 import Link from 'next/link'
+import { Bookmark, BookmarkX, SearchX } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { ErrorAlert } from '@/components/ui/error-alert'
 import { CompactPagination } from '@/components/shared/data/Pagination'
-import { Bookmark, BookmarkX } from 'lucide-react'
-import { useSavedOffers, useUnsaveOffer } from '@/features/saved-offers/hooks/useSavedOffers'
+import { SearchInput } from '@/components/shared/forms/SearchInput'
+import { JobCardSkeleton } from '@/components/shared/feedback/PageSkeleton'
+import { useAllSavedOffers, useUnsaveOffer } from '@/features/saved-offers/hooks/useSavedOffers'
 import { useJobsParams } from '../hooks/useJobsParams'
 import { JobOfferCard } from './JobOfferCard'
+import { JOB_TYPE_LABELS, WORK_MODE_LABELS } from '@/config/constants'
 import { ROUTES } from '@/config/routes'
-import { JobCardSkeleton } from '@/components/shared/feedback/PageSkeleton'
+import { matchesQuery, paginateLocal } from '@/lib/utils/search'
 
-//  Unsave button 
+const PAGE_SIZE = 10
+
+//  Unsave button
 
 function UnsaveButton({ jobOfferId, onUnsave }: {
   jobOfferId: number
@@ -32,29 +37,45 @@ function UnsaveButton({ jobOfferId, onUnsave }: {
   )
 }
 
-//  Component 
+//  Component
 
 export function SavedListPanel() {
-  const { selectedId, page, selectJob, setPage } = useJobsParams('/saved')
-  const { data, isLoading }        = useSavedOffers(page)
+  const { selectedId, keyword, page, selectJob, goBackToList, setFilter, setPage } = useJobsParams()
+  const { data: offers, isLoading, isError } = useAllSavedOffers()
   const { mutate: unsave } = useUnsaveOffer()
+
+  const matches = (offers ?? []).filter((o) => matchesQuery(keyword, [
+    o.title, o.companyName, o.location,
+    o.workMode && WORK_MODE_LABELS[o.workMode],
+    o.jobType && JOB_TYPE_LABELS[o.jobType],
+    ...o.skills.map((s) => s.name),
+  ]))
+  const view  = paginateLocal(matches, page, PAGE_SIZE)
+  const total = offers?.length ?? 0
 
   return (
     <div className="flex flex-col h-full">
 
       {/*  Header  */}
-      <div className="px-3 pt-3 pb-2.5 border-b border-border-soft shrink-0 bg-card">
-        <div className="flex items-center gap-2 mb-1">
-          <Bookmark className="w-4 h-4 text-brand-text shrink-0" />
+      <div className="px-3 pt-3 pb-2.5 space-y-2 border-b border-border-soft shrink-0 bg-card">
+        <div className="flex items-center gap-2">
+          <Bookmark className="w-4 h-4 text-brand-text shrink-0" aria-hidden="true" />
           <h2 className="text-sm font-semibold text-foreground">
             Ofertas guardadas
           </h2>
         </div>
-        <p className="text-xs text-muted-foreground">
-          {data
-            ? `${data.totalElements} oferta${data.totalElements !== 1 ? 's' : ''} guardada${data.totalElements !== 1 ? 's' : ''}`
-            : ' '
-          }
+
+        <SearchInput
+          value={keyword}
+          onChange={(value) => setFilter('q', value)}
+          placeholder="Buscar por puesto, empresa o habilidad..."
+          label="Buscar en tus ofertas guardadas"
+        />
+
+        <p role="status" className="h-4 text-xs text-muted-foreground">
+          {offers && (keyword
+            ? `${matches.length} de ${total} ${total === 1 ? 'oferta guardada' : 'ofertas guardadas'}`
+            : `${total} ${total === 1 ? 'oferta guardada' : 'ofertas guardadas'}`)}
         </p>
       </div>
 
@@ -65,7 +86,9 @@ export function SavedListPanel() {
           Array.from({ length: 5 }).map((_, i) => <JobCardSkeleton key={i} />)
         )}
 
-        {!isLoading && data?.content.length === 0 && (
+        {isError && <ErrorAlert>No se pudieron cargar tus ofertas guardadas.</ErrorAlert>}
+
+        {offers && total === 0 && (
           <div className="flex flex-col items-center py-16 text-center">
             <div className="w-12 h-12 rounded-2xl bg-muted flex items-center justify-center mx-auto mb-3">
               <Bookmark className="w-6 h-6 text-faint" />
@@ -79,7 +102,17 @@ export function SavedListPanel() {
           </div>
         )}
 
-        {!isLoading && data?.content.map((offer) => (
+        {total > 0 && matches.length === 0 && (
+          <div className="flex flex-col items-center py-16 text-center">
+            <SearchX className="w-8 h-8 text-faint mb-2" aria-hidden="true" />
+            <p className="text-sm font-medium text-muted-foreground">Sin resultados</p>
+            <Button variant="link" size="sm" onClick={() => setFilter('q', '')} className="mt-1 text-xs">
+              Borrar búsqueda
+            </Button>
+          </div>
+        )}
+
+        {view.content.map((offer) => (
           <JobOfferCard
             key={offer.id}
             offer={offer}
@@ -92,7 +125,7 @@ export function SavedListPanel() {
                   unsave(id, {
                     onSuccess: () => {
                       // If the unsaved offer was selected, deselect it
-                      if (selectedId === id) selectJob(-1)
+                      if (selectedId === id) goBackToList()
                     },
                   })
                 }}
@@ -102,7 +135,7 @@ export function SavedListPanel() {
         ))}
       </div>
 
-      {data && <CompactPagination page={page} totalPages={data.totalPages} isLast={data.last} onPageChange={setPage} />}
+      <CompactPagination page={view.page} totalPages={view.totalPages} isLast={view.last} onPageChange={setPage} />
     </div>
   )
 }

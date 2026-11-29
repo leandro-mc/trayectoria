@@ -6,7 +6,13 @@ import com.edumora.trayectoria.application.usecase.candidate.EducationUseCase
 import com.edumora.trayectoria.application.usecase.candidate.GetCandidateProfileUseCase
 import com.edumora.trayectoria.application.usecase.candidate.UpdateCandidateProfileUseCase
 import com.edumora.trayectoria.application.usecase.candidate.WorkExperienceUseCase
+import com.edumora.trayectoria.application.usecase.UploadProfileImageUseCase
 import com.edumora.trayectoria.shared.util.SecurityUtils
+import com.edumora.trayectoria.web.dto.response.AvatarResponse
+import org.springframework.http.MediaType
+import org.springframework.web.bind.annotation.PatchMapping
+import org.springframework.web.bind.annotation.RequestPart
+import org.springframework.web.multipart.MultipartFile
 import com.edumora.trayectoria.web.dto.request.candidate.EducationRequest
 import com.edumora.trayectoria.web.dto.request.candidate.LanguageRequest
 import com.edumora.trayectoria.web.dto.request.candidate.SkillsRequest
@@ -44,7 +50,8 @@ class CandidateController(
     private val workExperienceUseCase: WorkExperienceUseCase,
     private val educationUseCase: EducationUseCase,
     private val skillUseCase: CandidateSkillUseCase,
-    private val languageUseCase: CandidateLanguageUseCase
+    private val languageUseCase: CandidateLanguageUseCase,
+    private val uploadImageUseCase: UploadProfileImageUseCase
 ) {
     //  Profile ─
     @GetMapping("/me")
@@ -54,6 +61,12 @@ class CandidateController(
     @PutMapping("/me")
     fun updateProfile(@RequestBody @Valid request: UpdateCandidateProfileRequest) =
         ResponseEntity.ok(updateProfileUseCase.execute(SecurityUtils.currentUserEmail(), request))
+
+    @PatchMapping("/me/avatar", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
+    fun uploadAvatar(@RequestPart("file") file: MultipartFile) =
+        ResponseEntity.ok(
+            AvatarResponse(uploadImageUseCase.candidateAvatar(SecurityUtils.currentUserEmail(), file.bytes))
+        )
 
     //  Work Experience ─
     @GetMapping("/me/experience")

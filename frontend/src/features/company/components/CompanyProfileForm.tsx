@@ -7,6 +7,7 @@ import { Save } from 'lucide-react'
 import { useCompanyProfile, useUpdateCompanyProfile, useUploadLogo } from '../hooks/useCompany'
 import { companyProfileSchema, type CompanyProfileFormValues } from '../schemas/company.schemas'
 import { AvatarUpload } from '@/components/shared/data/AvatarUpload'
+import { useImagePicker } from '@/components/shared/data/useImagePicker'
 import { FormSkeleton } from '@/components/shared/feedback/PageSkeleton'
 import { TextareaField, TextField } from '@/components/shared/forms/TextField'
 import { Button } from '@/components/ui/button'
@@ -20,7 +21,8 @@ const toApi  = (v: string | undefined) => v || null
 export function CompanyProfileForm() {
   const { data: profile, isLoading } = useCompanyProfile()
   const { mutate: update, isPending, error } = useUpdateCompanyProfile()
-  const { mutate: uploadLogo, isPending: uploading } = useUploadLogo()
+  const logoUpload = useUploadLogo()
+  const picker = useImagePicker(logoUpload)
 
   const form = useForm<CompanyProfileFormValues>({ resolver: zodResolver(companyProfileSchema) })
   const { reset, handleSubmit, formState: { isDirty } } = form
@@ -51,13 +53,14 @@ export function CompanyProfileForm() {
     <FormProvider {...form}>
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
         <div className="flex items-center gap-5 rounded-xl border border-border bg-muted p-5">
-          <AvatarUpload name={displayName} imageUrl={profile?.logoUrl} shape="rounded" uploading={uploading} label="Cambiar logo" onSelect={uploadLogo} />
+          <AvatarUpload name={displayName} imageUrl={profile?.logoUrl} shape="rounded" fit="contain" uploading={logoUpload.isPending} label="Cambiar logo" onSelect={picker.pick} />
           <div>
             <p className="text-base font-bold text-foreground">{displayName || 'Tu empresa'}</p>
             <p className="text-sm text-muted-foreground">{profile?.email}</p>
           </div>
         </div>
 
+        {picker.message && <ErrorAlert>{picker.message}</ErrorAlert>}
         {error && <ErrorAlert>{extractApiError(error)}</ErrorAlert>}
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">

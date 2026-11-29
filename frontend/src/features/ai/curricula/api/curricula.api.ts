@@ -1,4 +1,5 @@
 import { apiClient } from '@/lib/api/client'
+import { AI_TIMEOUT_MS } from '@/features/ai/utils'
 import type {
   GeneratedCurriculumResponse,
   GenerateCurriculumRequest,
@@ -7,7 +8,7 @@ import type {
 export const curriculaApi = {
   generate: (data: GenerateCurriculumRequest) =>
     apiClient
-      .post<GeneratedCurriculumResponse>('/curricula/generate', data)
+      .post<GeneratedCurriculumResponse>('/curricula/generate', data, { timeout: AI_TIMEOUT_MS })
       .then((r) => r.data),
 
   getAll: () =>

@@ -9,9 +9,11 @@ import { useAIParams } from '@/features/ai/hooks/useAIParams'
 import { InterviewChat } from '@/features/ai/interviews/components/InterviewChat'
 import { useInterview } from '@/features/ai/interviews/hooks/useInterviews'
 import { loadFeedback } from '@/features/ai/interviews/utils/feedback-cache'
+import { useEntityTitle } from '@/lib/navigation/hooks'
 
 function InterviewPanel({ id }: { id: number }) {
   const { data: interview, isLoading } = useInterview(id)
+  useEntityTitle(`interview:${id}`, interview?.jobOfferTitle)
 
   if (isLoading || !interview) {
     return (
@@ -25,12 +27,11 @@ function InterviewPanel({ id }: { id: number }) {
 }
 
 function InterviewsPageContent() {
-  const { selectedId, selectItem, clearSelection } = useAIParams()
+  const { selectedId, selectItem } = useAIParams()
 
   return (
     <MasterDetail
       hasSelection={selectedId !== null}
-      onBack={clearSelection}
       list={<AILeftPanel section="interviews" selectedId={selectedId} onSelect={selectItem} />}
       detail={selectedId !== null && <InterviewPanel id={selectedId} />}
       placeholder={<DetailPlaceholder icon={MessageSquare}>Seleccioná una entrevista para verla</DetailPlaceholder>}

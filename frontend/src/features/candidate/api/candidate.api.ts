@@ -1,4 +1,5 @@
 import { apiClient } from '@/lib/api/client'
+import { UPLOAD_TIMEOUT_MS } from '@/lib/utils/image-upload'
 import type {
   CandidateProfileResponse,
   UpdateCandidateProfileRequest,
@@ -32,6 +33,7 @@ export const candidateApi = {
     return apiClient
       .patch<AvatarResponse>('/candidates/me/avatar', form, {
         headers: { 'Content-Type': 'multipart/form-data' },
+        timeout: UPLOAD_TIMEOUT_MS,
       })
       .then((r) => r.data)
   },

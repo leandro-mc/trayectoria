@@ -2,11 +2,12 @@
 
 import { use } from 'react'
 import Link from 'next/link'
-import { ArrowLeft, Pencil, Users, MapPin, Calendar, Clock, Briefcase, CheckCircle2, Globe, Wifi, MessageSquare } from 'lucide-react'
+import { Pencil, Users, MapPin, Calendar, Clock, Briefcase, CheckCircle2, Globe, Wifi, MessageSquare } from 'lucide-react'
 import { PageHeader } from '@/components/shared/layout/PageHeader'
 import { PageSkeleton } from '@/components/shared/feedback/PageSkeleton'
 import { useJobOffer, useInterviewInstructions } from '@/features/jobs/hooks/useJobOffers'
 import { ROUTES } from '@/config/routes'
+import { useEntityTitle } from '@/lib/navigation/hooks'
 import { formatDate } from '@/lib/utils/date'
 import { cn } from '@/lib/utils'
 import {
@@ -75,6 +76,7 @@ export default function OfferDetailPage({ params }: PageProps) {
 
   const { data: offer,        isLoading: offerLoading }        = useJobOffer(offerId)
   const { data: instructions, isLoading: instructionsLoading } = useInterviewInstructions(offerId)
+  useEntityTitle(`offer:${offerId}`, offer?.title)
 
   if (offerLoading || instructionsLoading) return <PageSkeleton />
   if (!offer) {
@@ -212,17 +214,6 @@ export default function OfferDetailPage({ params }: PageProps) {
             </p>
           )}
         </Card>
-
-        {/*  Footer nav  */}
-        <div className="flex justify-start pt-1 pb-6">
-          <Link
-            href={ROUTES.offers}
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Volver a mis ofertas
-          </Link>
-        </div>
 
       </div>
     </div>

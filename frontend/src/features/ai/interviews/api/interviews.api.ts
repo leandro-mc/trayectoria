@@ -1,4 +1,5 @@
 import { apiClient } from '@/lib/api/client'
+import { AI_TIMEOUT_MS } from '@/features/ai/utils'
 import type {
   SimulatedInterviewResponse,
   CompletedInterviewResponse,
@@ -10,7 +11,7 @@ import type {
 export const interviewsApi = {
   start: (data: StartInterviewRequest) =>
     apiClient
-      .post<SimulatedInterviewResponse>('/interviews', data)
+      .post<SimulatedInterviewResponse>('/interviews', data, { timeout: AI_TIMEOUT_MS })
       .then((r) => r.data),
 
   // List — no incluye mensajes (backend los omite para performance)
@@ -27,12 +28,12 @@ export const interviewsApi = {
 
   sendMessage: (id: number, data: SendMessageRequest) =>
     apiClient
-      .post<InterviewMessageResponse>(`/interviews/${id}/messages`, data)
+      .post<InterviewMessageResponse>(`/interviews/${id}/messages`, data, { timeout: AI_TIMEOUT_MS })
       .then((r) => r.data),
 
   // Retorna CompletedInterviewResponse — distinto de SimulatedInterviewResponse
   complete: (id: number) =>
     apiClient
-      .patch<CompletedInterviewResponse>(`/interviews/${id}/complete`)
+      .patch<CompletedInterviewResponse>(`/interviews/${id}/complete`, undefined, { timeout: AI_TIMEOUT_MS })
       .then((r) => r.data),
 }
