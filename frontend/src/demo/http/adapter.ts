@@ -77,12 +77,23 @@ function bearerToken(config: InternalAxiosRequestConfig): string | null {
   return typeof header === 'string' && header.startsWith('Bearer ') ? header.slice(7) : null
 }
 
+/** How long the simulated "AI" takes, so its generating state is actually seen. */
+const AI_LATENCY: ReadonlyArray<[method: string, path: RegExp, ms: number]> = [
+  ['POST',  /^\/curricula\/generate$/,         3200],
+  ['POST',  /^\/interviews$/,                  2200],
+  ['POST',  /^\/interviews\/\d+\/messages$/,    1500],
+  ['PATCH', /^\/interviews\/\d+\/complete$/,    2600],
+]
+
 /**
  * 150-400 ms so loading states are visible and the app feels networked. Derived from the
  * request instead of Math.random(): the same request always takes the same time, which keeps
  * automated runs reproducible.
  */
 function latencyFor(method: string, path: string): number {
+  const ai = AI_LATENCY.find(([m, pattern]) => m === method && pattern.test(path))
+  if (ai) return ai[2]
+
   let hash = 0
   for (const char of `${method} ${path}`) hash = (hash * 31 + char.charCodeAt(0)) >>> 0
   return 150 + (hash % 251)

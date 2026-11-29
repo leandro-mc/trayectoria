@@ -111,6 +111,8 @@ grep -rlE --include=*.js 'trayectoria-demo-state|demo\.trayectoria\.dev|estás v
   Pagination, `/job-offers` filters, skill search, application statuses, company stats and the schema's cascades
   (deleting an offer removes its applications, saved offers and interviews; CVs survive with a null offer) follow the backend.
 - **Latency.** 150–400 ms per request, derived from the request (not `Math.random()`), so runs are reproducible.
+  The simulated AI takes longer (CV 3.2 s, interview start 2.2 s, reply 1.5 s, feedback 2.6 s) so its generating state is seen.
+  There is no AI service that could be down, so the demo never reports one as unavailable.
 - **State.** `src/demo/db` holds the "tables" in memory and mirrors them to `sessionStorage` after every mutating request. It is
   **per tab**: nothing is shared between visitors and closing the tab starts again from the fixtures. "Restablecer datos de demo"
   (banner) re-seeds and reloads.
