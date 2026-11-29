@@ -6,6 +6,7 @@ import type { WorkMode, JobType, JobStatus } from '@/types/global.types'
 export interface JobOfferSummaryResponse {
   id:          number
   companyName: string | null
+  companyLogoUrl: string | null
   title:       string
   workMode:    WorkMode | null
   jobType:     JobType  | null
@@ -19,6 +20,7 @@ export interface JobOfferResponse {
   id:                   number
   companyId:            number
   companyName:          string | null
+  companyLogoUrl:       string | null
   title:                string
   description:          string | null
   responsibilities:     string | null

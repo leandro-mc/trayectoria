@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "com.edumora"
-version = "0.0.1-SNAPSHOT"
+version = "1.0.0"
 description = "TrayectorIA Backend"
 
 
@@ -76,6 +76,10 @@ dependencies {
 	implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.8")
 
 	implementation("org.apache.commons:commons-lang3:3.18.0")
+
+	// Profile pictures: WebP decoding for ImageIO, and the EXIF orientation of phone photos
+	implementation("com.twelvemonkeys.imageio:imageio-webp:3.15.3")
+	implementation("com.drewnoakes:metadata-extractor:2.22.0")
 
 	// Con spring-dotenv (lee variables de entorno desde un archivo .env en desarrollo)
 	implementation("me.paulschwarz:spring-dotenv:4.0.0")

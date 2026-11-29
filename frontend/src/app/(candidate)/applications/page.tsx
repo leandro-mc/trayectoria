@@ -1,60 +1,77 @@
 'use client'
 
-import { useState } from 'react'
-import { Briefcase, ExternalLink, Trash2 } from 'lucide-react'
-import { PageHeader } from '@/components/shared/layout/PageHeader'
+import { Suspense } from 'react'
+import Link from 'next/link'
+import { Briefcase, ExternalLink, SearchX, Trash2 } from 'lucide-react'
+import { FilterChip, FilterChipRow } from '@/components/shared/data/FilterChip'
+import { Pagination } from '@/components/shared/data/Pagination'
+import { ApplicationStatusBadge } from '@/components/shared/data/StatusBadge'
 import { EmptyState } from '@/components/shared/feedback/EmptyState'
 import { CardSkeleton } from '@/components/shared/feedback/PageSkeleton'
-import { Pagination } from '@/components/shared/data/Pagination'
-import { useMyApplications, useWithdrawApplication } from '@/features/applications/hooks/useApplications'
-import {
-  APPLICATION_STATUS_LABELS,
-  APPLICATION_STATUS_COLORS,
-} from '@/config/constants'
-import { formatDate } from '@/lib/utils/date'
+import { SearchInput } from '@/components/shared/forms/SearchInput'
+import { PageHeader } from '@/components/shared/layout/PageHeader'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { ErrorAlert } from '@/components/ui/error-alert'
+import { useAllMyApplications, useWithdrawApplication } from '@/features/applications/hooks/useApplications'
 import { ROUTES } from '@/config/routes'
+import { useQueryState } from '@/lib/navigation/hooks'
+import { formatDate } from '@/lib/utils/date'
+import { matchesQuery, paginateLocal } from '@/lib/utils/search'
 import type { ApplicationStatus } from '@/types/global.types'
-import Link from 'next/link'
 
-const STATUS_TABS: { label: string; value: ApplicationStatus | 'ALL' }[] = [
+type Tab = ApplicationStatus | 'ALL'
+
+const PAGE_SIZE = 10
+
+const STATUS_TABS: { label: string; value: Tab }[] = [
   { label: 'Todas',       value: 'ALL'       },
   { label: 'Pendientes',  value: 'PENDING'   },
+  { label: 'Vistas',      value: 'VIEWED'    },
   { label: 'En revisión', value: 'IN_REVIEW' },
   { label: 'Aceptadas',   value: 'ACCEPTED'  },
   { label: 'Rechazadas',  value: 'REJECTED'  },
 ]
 
-export default function ApplicationsPage() {
-  const [page, setPage]           = useState(0)
-  const [activeTab, setActiveTab] = useState<ApplicationStatus | 'ALL'>('ALL')
+function Applications() {
+  const [params, setParams] = useQueryState()
+  const page      = Number(params.get('page') ?? 0) || 0
+  const query     = params.get('q') ?? ''
+  const activeTab = STATUS_TABS.find((t) => t.value === params.get('status'))?.value ?? 'ALL'
 
-  const { data, isLoading } = useMyApplications(page)
+  const { data: applications, isLoading, isError } = useAllMyApplications()
   const { mutate: withdraw, isPending: withdrawing } = useWithdrawApplication()
 
-  const filtered = data?.content.filter(
-    (a) => activeTab === 'ALL' || a.status === activeTab,
-  ) ?? []
+  // The search narrows the list first, so each tab's count matches what it will show.
+  const found  = (applications ?? []).filter((a) => matchesQuery(query, [a.jobOfferTitle, a.companyName]))
+  const shown  = found.filter((a) => activeTab === 'ALL' || a.status === activeTab)
+  const view   = paginateLocal(shown, page, PAGE_SIZE)
+  const total  = applications?.length ?? 0
+
+  const search       = (value: string) => setParams({ q: value, page: null })
+  const clearFilters = () => setParams({ q: null, status: null, page: null })
 
   return (
     <div>
-      <PageHeader title="Mis Postulaciones" description="Seguí el estado de tus aplicaciones" />
+      <PageHeader title="Mis Postulaciones" description="Seguí el estado de tus aplicaciones" className="mb-5" />
 
-      {/* Status tabs */}
-      <div className="flex gap-1 mb-6 overflow-x-auto pb-1">
-        {STATUS_TABS.map((tab) => (
-          <button
-            key={tab.value}
-            onClick={() => { setActiveTab(tab.value); setPage(0) }}
-            className={[
-              'px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors',
-              activeTab === tab.value
-                ? 'bg-brand-50 dark:bg-brand-900/20 text-brand-600 dark:text-brand-400'
-                : 'text-neutral-500 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800',
-            ].join(' ')}
-          >
-            {tab.label}
-          </button>
-        ))}
+      <SearchInput
+        value={query}
+        onChange={search}
+        placeholder="Buscar por puesto o empresa..."
+        label="Buscar en tus postulaciones"
+        className="mb-3"
+      />
+
+      <div className="mb-2">
+        <FilterChipRow label="Filtrar por estado">
+          {STATUS_TABS.map((tab) => (
+            <FilterChip key={tab.value} active={activeTab === tab.value} onClick={() => setParams({ status: tab.value === 'ALL' ? null : tab.value, page: null })}>
+              {tab.label}
+              {applications && ` (${tab.value === 'ALL' ? found.length : found.filter((a) => a.status === tab.value).length})`}
+            </FilterChip>
+          ))}
+        </FilterChipRow>
       </div>
 
       {/* Loading */}
@@ -64,8 +81,10 @@ export default function ApplicationsPage() {
         </div>
       )}
 
-      {/* Empty */}
-      {!isLoading && filtered.length === 0 && (
+      {isError && <ErrorAlert>No se pudieron cargar tus postulaciones.</ErrorAlert>}
+
+      {/* Empty: nothing yet vs. nothing that matches */}
+      {applications && total === 0 && (
         <EmptyState
           icon={Briefcase}
           title="No hay postulaciones"
@@ -73,68 +92,79 @@ export default function ApplicationsPage() {
           action={{ label: 'Buscar empleos', href: ROUTES.jobs }}
         />
       )}
+      {total > 0 && shown.length === 0 && (
+        <EmptyState
+          icon={SearchX}
+          title="Sin resultados"
+          description="Ninguna postulación coincide con la búsqueda o el estado elegido."
+          action={{ label: 'Limpiar filtros', onClick: clearFilters }}
+        />
+      )}
 
       {/* List */}
-      {!isLoading && filtered.length > 0 && (
+      {view.content.length > 0 && (
         <div className="space-y-3">
-          {filtered.map((app) => (
-            <div
-              key={app.id}
-              className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-card flex items-start gap-4"
-            >
+          {view.content.map((app) => (
+            <Card padding="md" key={app.id} className="flex items-start gap-4">
               <div className="flex-1 min-w-0">
                 <div className="flex items-start justify-between gap-3 mb-1">
-                  <div>
-                    <p className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+                  <div className="min-w-0">
+                    <Link href={ROUTES.offerFullScreen(app.jobOfferId)} className="text-sm font-semibold text-foreground hover:text-brand-text hover:underline">
                       {app.jobOfferTitle}
-                    </p>
+                    </Link>
                     {app.companyName && (
-                      <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                        {app.companyName}
+                      <p className="text-xs">
+                        <Link href={ROUTES.companyPublic(app.companyId)} className="text-muted-foreground hover:text-brand-text hover:underline">
+                          {app.companyName}
+                        </Link>
                       </p>
                     )}
                   </div>
-                  <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium shrink-0 ${APPLICATION_STATUS_COLORS[app.status]}`}>
-                    {APPLICATION_STATUS_LABELS[app.status]}
-                  </span>
+                  <ApplicationStatusBadge status={app.status} className="shrink-0" />
                 </div>
-                <p className="text-xs text-neutral-400 mt-2">
+                <p className="text-xs text-muted-foreground mt-2">
                   Postulado el {formatDate(app.appliedAt)}
                 </p>
               </div>
 
               <div className="flex items-center gap-1 shrink-0">
-                <Link
-                  href={ROUTES.publicJob(app.jobOfferId)}
-                  className="p-1.5 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors"
-                  title="Ver oferta"
-                >
-                  <ExternalLink className="w-4 h-4" />
-                </Link>
+                <Button asChild variant="ghost" size="icon-sm" className="text-muted-foreground hover:text-foreground">
+                  <Link href={ROUTES.offerFullScreen(app.jobOfferId)} aria-label={`Ver oferta ${app.jobOfferTitle ?? ''}`.trim()}>
+                    <ExternalLink />
+                  </Link>
+                </Button>
                 {app.status === 'PENDING' && (
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
                     onClick={() => withdraw(app.id)}
                     disabled={withdrawing}
-                    className="p-1.5 rounded-lg hover:bg-danger-50 dark:hover:bg-red-900/20 text-neutral-400 hover:text-danger-500 transition-colors disabled:opacity-50"
-                    title="Retirar postulación"
+                    aria-label="Retirar postulación"
+                    className="text-muted-foreground hover:bg-danger-tint hover:text-danger-text"
                   >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                    <Trash2 />
+                  </Button>
                 )}
               </div>
-            </div>
+            </Card>
           ))}
 
-          {data && (
-            <Pagination
-              page={data.page}
-              totalPages={data.totalPages}
-              totalElements={data.totalElements}
-              onPageChange={(p) => { setPage(p); window.scrollTo({ top: 0 }) }}
-            />
-          )}
+          <Pagination
+            page={view.page}
+            totalPages={view.totalPages}
+            totalElements={view.totalElements}
+            onPageChange={(p) => setParams({ page: p })}
+          />
         </div>
       )}
     </div>
+  )
+}
+
+export default function ApplicationsPage() {
+  return (
+    <Suspense>
+      <Applications />
+    </Suspense>
   )
 }

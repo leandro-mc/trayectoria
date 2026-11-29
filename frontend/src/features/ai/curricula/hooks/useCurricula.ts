@@ -1,12 +1,12 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { curriculaApi } from '../api/curricula.api'
 import { QUERY_KEYS } from '@/config/query-keys'
-import type { GenerateCurriculumRequest } from '../types/curricula.types'
 
-export function useCurricula() {
+export function useCurricula(enabled = true) {
   return useQuery({
     queryKey: QUERY_KEYS.curricula.all,
     queryFn:  curriculaApi.getAll,
+    enabled,
     staleTime: 1000 * 60 * 5,
   })
 }
@@ -48,22 +48,24 @@ export function useBaseCurriculum(candidateId: number | null | undefined) {
   })
 }
 
-export function useGenerateCurriculum() {
+/**
+ * Keyed by offer: callers read progress and failures with useLatestMutation, which keeps
+ * working if the panel that started the generation is closed before it finishes.
+ */
+export function useGenerateCurriculum(offerId: number) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (data: GenerateCurriculumRequest) => curriculaApi.generate(data),
+    mutationKey: QUERY_KEYS.curricula.generate(offerId),
+    mutationFn: () => curriculaApi.generate({ jobOfferId: offerId }),
     onSuccess: (cv) => {
       // Populate the detail cache immediately so subsequent fetches don't re-request
       queryClient.setQueryData(QUERY_KEYS.curricula.detail(cv.id), cv)
-      // Populate the latest cache for this offer so the panel finds it on next render
-      if (cv.jobOfferId != null) {
-        // candidateId is unknown here — invalidate all so it re-fetches correctly
-        void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.curricula.all })
-        void queryClient.invalidateQueries({
-          predicate: (query) =>
-            query.queryKey[0] === 'curricula' && query.queryKey[1] === 'latest',
-        })
-      }
+      // Show it right away wherever "latest CV for this offer" is being watched
+      queryClient.setQueriesData(
+        { predicate: (q) => q.queryKey[0] === 'curricula' && q.queryKey[1] === 'latest' && q.queryKey[3] === offerId },
+        cv,
+      )
+      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.curricula.all })
     },
   })
 }
@@ -73,6 +75,9 @@ export function useDeleteCurriculum() {
   return useMutation({
     mutationFn: (id: number) => curriculaApi.delete(id),
     onSuccess: () => {
+      // Forget past generations, so opening that offer again creates a new CV.
+      const mutations = queryClient.getMutationCache()
+      mutations.findAll({ mutationKey: ['curricula', 'generate'] }).forEach((m) => mutations.remove(m))
       void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.curricula.all })
     },
   })

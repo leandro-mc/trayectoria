@@ -3,7 +3,6 @@ import { interviewsApi } from '../api/interviews.api'
 import { QUERY_KEYS } from '@/config/query-keys'
 import type {
   SimulatedInterviewResponse,
-  StartInterviewRequest,
   SendMessageRequest,
 } from '../types/interviews.types'
 
@@ -24,10 +23,11 @@ export function useInterview(id: number | null) {
   })
 }
 
-export function useStartInterview() {
+export function useStartInterview(offerId: number) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (data: StartInterviewRequest) => interviewsApi.start(data),
+    mutationKey: QUERY_KEYS.interviews.start(offerId),
+    mutationFn: () => interviewsApi.start({ jobOfferId: offerId }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.interviews.all })
     },

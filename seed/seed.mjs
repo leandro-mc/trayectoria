@@ -10,7 +10,7 @@
 //    Local:   node seed/seed.mjs         (API_URL defaults to http://localhost:8080/api)
 //
 //  Safe to run more than once: users are reused, offers are matched by
-//  title, and profile data is only added when missing.
+//  title, and profile data and pictures are only added when missing.
 //  Part 2/2 (pre-written AI content) lives in seed/ai-demo.sql.
 //
 //  Env: API_URL, FRONTEND_URL (only for the final hint),
@@ -18,6 +18,8 @@
 //
 //  All demo accounts share the password:  Demo1234!
 // ================================================================
+
+import { readFile } from 'node:fs/promises'
 
 const API = (process.env.API_URL || 'http://localhost:8080/api').replace(/\/$/, '')
 const FRONTEND = (process.env.FRONTEND_URL || 'http://localhost:3000').replace(/\/$/, '')
@@ -82,7 +84,7 @@ const COMPANIES = [
     profile: {
       industry: 'Software y servicios cloud',
       about: 'Construimos plataformas cloud para equipos de producto. Equipo distribuido, cultura de ingeniería abierta y foco en calidad.',
-      website: 'https://nimbus-labs.example.com', location: 'Ciudad de México, México',
+      website: 'https://nimbus-labs.example.com', location: 'San José, Costa Rica',
     },
   },
   {
@@ -90,15 +92,15 @@ const COMPANIES = [
     profile: {
       industry: 'Datos e inteligencia artificial',
       about: 'Ayudamos a empresas a tomar decisiones con datos y a incorporar IA generativa en sus procesos.',
-      website: 'https://verde-analytics.example.com', location: 'Bogotá, Colombia',
+      website: 'https://verde-analytics.example.com', location: 'Heredia, Costa Rica',
     },
   },
   {
     key: 'cordillera', email: 'cordillera@demo.trayectoria.dev', companyName: 'Cordillera Fintech',
     profile: {
       industry: 'Tecnología financiera',
-      about: 'Plataforma de pagos y servicios financieros digitales para pymes de Latinoamérica.',
-      website: 'https://cordillera-fintech.example.com', location: 'Santiago, Chile',
+      about: 'Plataforma de pagos y servicios financieros digitales para pymes de Costa Rica y Centroamérica.',
+      website: 'https://cordillera-fintech.example.com', location: 'Escazú, Costa Rica',
     },
   },
 ]
@@ -118,7 +120,7 @@ const OFFERS = [
   },
   {
     key: 'frontend-react', company: 'nimbus', title: 'Frontend Developer React / Next.js',
-    workMode: 'HYBRID', jobType: 'FULL_TIME', location: 'Ciudad de México, México',
+    workMode: 'HYBRID', jobType: 'FULL_TIME', location: 'San José, Costa Rica',
     description: 'Construye la consola web que usan miles de desarrolladores. Cuidamos la accesibilidad, el rendimiento y la experiencia de usuario.',
     responsibilities: 'Desarrollar interfaces con React y Next.js\nColaborar con diseño en un sistema de componentes\nMejorar el rendimiento y la accesibilidad',
     requirements: 'Experiencia sólida con React y TypeScript\nConocimiento de Next.js\nBuen manejo de Git',
@@ -130,7 +132,7 @@ const OFFERS = [
   },
   {
     key: 'devops-intern', company: 'nimbus', title: 'Pasante de DevOps',
-    workMode: 'ON_SITE', jobType: 'INTERNSHIP', location: 'Ciudad de México, México',
+    workMode: 'ON_SITE', jobType: 'INTERNSHIP', location: 'San José, Costa Rica',
     description: 'Programa de pasantía de 6 meses con mentoría. Aprenderás a automatizar despliegues y a operar servicios en la nube.',
     responsibilities: 'Apoyar pipelines de CI/CD\nMonitorear servicios\nDocumentar procedimientos operativos',
     requirements: 'Estudiante de últimos años de Ingeniería\nNociones de Linux y Git\nGanas de aprender',
@@ -150,7 +152,7 @@ const OFFERS = [
   },
   {
     key: 'ai-dev', company: 'verde', title: 'Prompt Engineer / AI Developer',
-    workMode: 'HYBRID', jobType: 'FULL_TIME', location: 'Bogotá, Colombia',
+    workMode: 'HYBRID', jobType: 'FULL_TIME', location: 'Heredia, Costa Rica',
     description: 'Diseña asistentes y flujos con modelos de lenguaje para casos de uso reales: soporte, análisis documental y automatización.',
     responsibilities: 'Diseñar y evaluar prompts\nIntegrar la API de OpenAI en servicios internos\nMedir calidad y costos de las soluciones de IA',
     requirements: 'Experiencia práctica con APIs de LLMs\nPython o JavaScript\nCriterio para evaluar respuestas de IA',
@@ -172,7 +174,7 @@ const OFFERS = [
   },
   {
     key: 'java-senior', company: 'cordillera', title: 'Desarrollador/a Java Senior',
-    workMode: 'ON_SITE', jobType: 'FULL_TIME', location: 'Santiago, Chile',
+    workMode: 'ON_SITE', jobType: 'FULL_TIME', location: 'Escazú, Costa Rica',
     description: 'Lidera el diseño de servicios de pagos críticos con alta disponibilidad y cumplimiento regulatorio.',
     responsibilities: 'Diseñar microservicios con Spring Boot\nGarantizar consistencia en transacciones financieras\nMentorizar a desarrolladores junior',
     requirements: '5+ años con Java y Spring Boot\nExperiencia con arquitectura limpia y microservicios\nPruebas con JUnit',
@@ -184,7 +186,7 @@ const OFFERS = [
   },
   {
     key: 'ux-ui', company: 'cordillera', title: 'Diseñador/a UX/UI',
-    workMode: 'HYBRID', jobType: 'FULL_TIME', location: 'Santiago, Chile',
+    workMode: 'HYBRID', jobType: 'FULL_TIME', location: 'Escazú, Costa Rica',
     description: 'Diseña experiencias financieras simples y accesibles para pequeños negocios.',
     responsibilities: 'Investigación con usuarios\nPrototipos en Figma\nTrabajo conjunto con ingeniería y producto',
     requirements: 'Portafolio con casos reales\nDominio de Figma\nTrabajo con metodologías ágiles',
@@ -216,7 +218,7 @@ const CANDIDATES = [
   {
     key: 'sofia', email: 'sofia@demo.trayectoria.dev', firstName: 'Sofía', lastName: 'Ramírez',
     profile: {
-      phone: '+52 55 5555 0101', location: 'Ciudad de México, México', birthdate: '1996-04-12',
+      phone: '+506 8888-0101', location: 'San José, Costa Rica', birthdate: '1996-04-12',
       bio: 'Desarrolladora full stack con 4 años de experiencia construyendo productos web con React, Next.js y Node.js. Me gusta trabajar cerca de diseño y cuidar la experiencia de usuario.',
       linkedinUrl: 'https://linkedin.com/in/demo-sofia-ramirez', githubUrl: 'https://github.com/demo-sofia',
       portfolioUrl: 'https://sofia-ramirez.example.com',
@@ -238,12 +240,12 @@ const CANDIDATES = [
   {
     key: 'mateo', email: 'mateo@demo.trayectoria.dev', firstName: 'Mateo', lastName: 'Vargas',
     profile: {
-      phone: '+57 300 555 0102', location: 'Medellín, Colombia', birthdate: '2000-09-03',
+      phone: '+506 8888-0102', location: 'Heredia, Costa Rica', birthdate: '2000-09-03',
       bio: 'Desarrollador backend junior apasionado por las APIs bien diseñadas y las pruebas automatizadas. Busco un equipo donde seguir creciendo con Java y Spring Boot.',
       linkedinUrl: 'https://linkedin.com/in/demo-mateo-vargas', githubUrl: 'https://github.com/demo-mateo',
     },
     experience: [
-      { company: 'Soluciones Andinas', position: 'Pasante de Desarrollo Backend', startDate: '2023-06-01', endDate: '2024-03-31', isCurrent: false,
+      { company: 'Soluciones Irazú', position: 'Pasante de Desarrollo Backend', startDate: '2023-06-01', endDate: '2024-03-31', isCurrent: false,
         description: 'Desarrollo de endpoints REST con Spring Boot, pruebas unitarias con JUnit y soporte a producción.' },
     ],
     education: [
@@ -256,7 +258,7 @@ const CANDIDATES = [
   {
     key: 'camila', email: 'camila@demo.trayectoria.dev', firstName: 'Camila', lastName: 'Solís',
     profile: {
-      phone: '+56 9 5555 0103', location: 'Santiago, Chile', birthdate: '1994-11-21',
+      phone: '+506 8888-0103', location: 'Cartago, Costa Rica', birthdate: '1994-11-21',
       bio: 'Ingeniera de calidad y datos con foco en automatización. Me interesa que los equipos entreguen con confianza y que los datos cuenten una historia clara.',
       linkedinUrl: 'https://linkedin.com/in/demo-camila-solis', githubUrl: 'https://github.com/demo-camila',
     },
@@ -265,7 +267,7 @@ const CANDIDATES = [
         description: 'Automatización de pruebas E2E y de API; reducción del tiempo de regresión de 2 días a 3 horas.' },
     ],
     education: [
-      { institution: 'Universidad Austral del Sur', degree: 'Ingeniería Civil Informática', fieldOfStudy: 'Informática', startDate: '2012-03-01', endDate: '2018-07-15' },
+      { institution: 'Universidad Metropolitana de Heredia', degree: 'Ingeniería Informática', fieldOfStudy: 'Informática', startDate: '2012-03-01', endDate: '2018-07-15' },
     ],
     skills: ['Python', 'SQL', 'Selenium', 'Postman', 'Jest', 'Scrum', 'Trabajo en equipo'],
     languages: [{ language: 'Español', level: 'Native' }, { language: 'Inglés', level: 'C1' }],
@@ -278,6 +280,37 @@ const APPLICATIONS = {
   sofia: [['frontend-react', 'IN_REVIEW'], ['backend-kotlin', 'ACCEPTED'], ['ai-dev', 'VIEWED'], ['qa-auto', 'PENDING']],
   mateo: [['backend-kotlin', 'REJECTED'], ['java-senior', 'IN_REVIEW'], ['devops-intern', 'PENDING']],
   camila: [['data-eng', 'VIEWED'], ['qa-auto', 'ACCEPTED'], ['ai-dev', 'PENDING']],
+}
+
+// ── pictures ─────────────────────────────────────────────────────
+/**
+ * Uploads each sample account's picture (seed/images) if it has none, so data seeded before the
+ * pictures existed gets them too. A picture someone uploaded is never replaced.
+ */
+async function addPictures() {
+  const accounts = [
+    ...COMPANIES.map((c) => ({ ...c, me: '/v1/companies/me', upload: '/v1/companies/me/logo', field: 'logoUrl' })),
+    ...CANDIDATES.map((c) => ({ ...c, me: '/v1/candidates/me', upload: '/v1/candidates/me/avatar', field: 'profileImageUrl' })),
+  ]
+  for (const { key, email, me, upload, field } of accounts) {
+    try {
+      const login = await must('POST', '/v1/auth/login', { email, password: PASSWORD })
+      const profile = await must('GET', me, undefined, login.accessToken)
+      if (profile[field]) continue
+
+      const image = await readFile(new URL(`./images/${key}.png`, import.meta.url))
+      const form = new FormData()
+      form.append('file', new Blob([image], { type: 'image/png' }), `${key}.png`)
+      const res = await fetch(`${API}${upload}`, {
+        method: 'PATCH', headers: { Authorization: `Bearer ${login.accessToken}` }, body: form,
+      })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      console.log(`[seed]   ✓ picture  <${email}>`)
+    } catch (error) {
+      // Cosmetic: a missing picture must not stop the stack (initials are shown instead).
+      console.warn(`[seed]   ! no picture for <${email}>: ${error.message}`)
+    }
+  }
 }
 
 // ── main ─────────────────────────────────────────────────────────
@@ -298,7 +331,8 @@ async function main() {
   if (probe.ok) {
     const mine = await call('GET', '/v1/job-offers/mine?size=100', undefined, probe.data.accessToken)
     if (mine.ok && list(mine.data).length >= OFFERS.filter((o) => o.company === COMPANIES[0].key).length) {
-      console.log('[seed] Demo data already present → nothing to do.')
+      console.log('[seed] Demo data already present.')
+      await addPictures()
       return
     }
   }
@@ -379,6 +413,8 @@ async function main() {
   }
   const total = Object.values(APPLICATIONS).reduce((n, a) => n + a.length, 0)
   console.log(`[seed]   ✓ ${total} applications (PENDING, VIEWED, IN_REVIEW, ACCEPTED, REJECTED)`)
+
+  await addPictures()
 
   console.log(`
 [seed] Done. Open ${FRONTEND} and log in (password for every account: ${PASSWORD})

@@ -1,13 +1,10 @@
 import type { Metadata } from 'next'
-import '@fontsource-variable/inter'
 import './globals.css'
 import { Providers } from '@/components/shared/layout/Providers'
 
 export const metadata: Metadata = {
-  title: {
-    default:  'TrayectorIA — Tu carrera, impulsada por IA',
-    template: '%s | TrayectorIA',
-  },
+  // The tab shows only the product name, so pages do not set titles of their own.
+  title: 'TrayectorIA',
   description:
     'Plataforma de networking laboral potenciada por inteligencia artificial. Conectamos candidatos con empresas.',
   keywords: ['empleos', 'trabajo', 'IA', 'currículum', 'entrevistas', 'networking'],
@@ -20,7 +17,7 @@ interface RootLayoutProps {
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html lang="es" suppressHydrationWarning>
-      <body className="font-sans antialiased bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 min-h-screen">
+      <body className="font-sans antialiased bg-background text-foreground min-h-dvh flex flex-col">
         <Providers>
           {children}
         </Providers>

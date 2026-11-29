@@ -16,6 +16,7 @@ const COMPANY_ROUTES = [
   '/company/dashboard',
   '/company/profile',
   '/company/offers',
+  '/candidates',
 ]
 
 const AUTH_ROUTES = ['/login', '/register']

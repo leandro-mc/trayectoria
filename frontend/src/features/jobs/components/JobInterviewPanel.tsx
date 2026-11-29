@@ -3,36 +3,31 @@
 
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
-import { Sparkles } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { MessageSquare } from 'lucide-react'
 import { useInterviews, useStartInterview, useInterview } from '@/features/ai/interviews/hooks/useInterviews'
 import { loadFeedback } from '@/features/ai/interviews/utils/feedback-cache'
 import { InterviewChat } from '@/features/ai/interviews/components/InterviewChat'
 import { useJobsParams } from '../hooks/useJobsParams'
+import type { SimulatedInterviewResponse } from '@/features/ai/interviews/types/interviews.types'
+import { AIError } from '@/features/ai/components/AIError'
+import { useLatestMutation } from '@/features/ai/hooks/useLatestMutation'
+import { aiErrorMessage } from '@/features/ai/utils'
+import { QUERY_KEYS } from '@/config/query-keys'
+import { IconTile } from '@/components/shared/brand/IconTile'
+import { SkeletonLines } from '@/components/ui/skeleton'
 
 //  Starting skeleton 
 
 function StartingSkeleton() {
   return (
     <div className="flex flex-col items-center justify-center h-full gap-4 p-6">
-      <div
-        className="w-10 h-10 rounded-full flex items-center justify-center animate-pulse"
-        style={{ background: 'linear-gradient(135deg,#A855F7,#6366F1)' }}
-      >
-        <Sparkles className="w-5 h-5 text-white" />
-      </div>
-      <p className="text-sm text-ai-600 dark:text-ai-400 font-medium animate-pulse">
+      <IconTile icon={MessageSquare} className="size-10 animate-pulse rounded-full" />
+      <p className="text-sm text-brand-text font-medium animate-pulse">
         Preparando tu entrevista…
       </p>
-      <div className="w-full max-w-xs space-y-2">
-        {[80, 65, 75].map((w, i) => (
-          <div
-            key={i}
-            className="h-3 rounded-lg animate-pulse bg-gradient-to-r from-neutral-200 via-neutral-100 to-neutral-200 dark:from-neutral-800 dark:via-neutral-700 dark:to-neutral-800"
-            style={{ width: `${w}%`, marginLeft: 'auto', marginRight: 'auto' }}
-          />
-        ))}
-      </div>
+      <SkeletonLines count={3} className="w-full max-w-xs" />
     </div>
   )
 }
@@ -40,9 +35,10 @@ function StartingSkeleton() {
 //  Inner chat — loads detail once we have an interviewId 
 
 function InterviewChatLoader({ interviewId }: { interviewId: number }) {
-  const { data: interview, isLoading } = useInterview(interviewId)
+  const { data: interview, isError, refetch } = useInterview(interviewId)
 
-  if (isLoading || !interview) return <StartingSkeleton />
+  if (isError) return <AIError message="No se pudo cargar la entrevista." onRetry={() => void refetch()} />
+  if (!interview) return <StartingSkeleton />
 
   return (
     <InterviewChat
@@ -59,63 +55,60 @@ export function JobInterviewPanel() {
   const { selectedId } = useJobsParams()
   const jobOfferId     = selectedId!
 
-  const { data: interviews = [], isLoading: loadingList } = useInterviews()
-  const { mutate: start, isPending: starting }            = useStartInterview()
+  const queryClient = useQueryClient()
+  const list        = useInterviews()
+  const { mutate: start } = useStartInterview(jobOfferId)
+  const attempt     = useLatestMutation<SimulatedInterviewResponse>(QUERY_KEYS.interviews.start(jobOfferId))
 
-  const [activeInterviewId, setActiveInterviewId] = useState<number | null>(null)
-  const triggered = useRef(false)
+  // The interview found in progress when the panel opened. Kept in state so that finishing it
+  // leaves its feedback on screen instead of starting another one.
+  const [resumed, setResumed] = useState<{ offerId: number; id: number } | null>(null)
+  const resumedId  = resumed?.offerId === jobOfferId ? resumed.id : undefined
+  const interviews = list.data
+  const inProgress = interviews?.find((iv) => iv.jobOfferId === jobOfferId && iv.status === 'IN_PROGRESS')
+
+  // Adjusted during render (React's pattern for state derived from data): no effect needed.
+  if (inProgress && resumedId === undefined) {
+    setResumed({ offerId: jobOfferId, id: inProgress.id })
+  }
 
   useEffect(() => {
-    if (loadingList) return
-    if (triggered.current) return
+    if (!interviews || resumedId !== undefined || inProgress) return
 
-    // Resume existing IN_PROGRESS interview for this job
-    const existing = interviews.find(
-      (iv) => iv.jobOfferId === jobOfferId && iv.status === 'IN_PROGRESS',
-    )
+    // Read the cache directly: no second request while one is pending (or after a failure,
+    // which is retried from the button). A finished interview may be followed by a new one.
+    const previous = queryClient.getMutationCache()
+      .findAll({ mutationKey: QUERY_KEYS.interviews.start(jobOfferId), exact: true })
+      .at(-1)
+    const previousId = (previous?.state.data as SimulatedInterviewResponse | undefined)?.id
+    const finished   = interviews.some((iv) => iv.id === previousId && iv.status === 'COMPLETED')
+    if (!previous || finished) start()
+  }, [interviews, resumedId, inProgress, jobOfferId, start, queryClient])
 
-    if (existing) {
-      setActiveInterviewId(existing.id)
-    } else {
-      triggered.current = true
-      start(
-        { jobOfferId },
-        { onSuccess: (iv) => setActiveInterviewId(iv.id) },
-      )
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loadingList])
-
-  // Reset when job changes
-  useEffect(() => {
-    triggered.current = false
-    setActiveInterviewId(null)
-  }, [jobOfferId])
-
-  const isLoading = loadingList || (starting && !activeInterviewId)
+  const activeId = resumedId ?? attempt?.data?.id
 
   return (
-    <div className="flex flex-col h-full bg-white dark:bg-neutral-900">
+    <div className="flex flex-col h-full bg-card">
 
       {/* Header */}
-      <div className="flex items-center gap-2 px-5 py-3.5 border-b border-neutral-200 dark:border-neutral-800 shrink-0">
-        <div
-          className="w-6 h-6 rounded-lg flex items-center justify-center shrink-0"
-          style={{ background: 'linear-gradient(135deg,#A855F7,#6366F1)' }}
-        >
-          <Sparkles className="w-3.5 h-3.5 text-white" />
-        </div>
-        <span className="text-sm font-semibold text-neutral-800 dark:text-neutral-200">
+      <div className="flex items-center gap-2 px-5 py-3.5 border-b border-border shrink-0">
+        <IconTile icon={MessageSquare} size="sm" />
+        <span className="text-sm font-semibold text-foreground">
           Entrevista simulada con IA
         </span>
       </div>
 
       {/* Content */}
       <div className="flex flex-col flex-1 min-h-0">
-        {isLoading || !activeInterviewId
-          ? <StartingSkeleton />
-          : <InterviewChatLoader interviewId={activeInterviewId} />
-        }
+        {list.isError ? (
+          <AIError message="No se pudieron cargar tus entrevistas. Intentá de nuevo." onRetry={() => void list.refetch()} />
+        ) : resumedId === undefined && attempt?.status === 'error' ? (
+          <AIError message={aiErrorMessage(attempt.error, 'No se pudo iniciar la entrevista.')} onRetry={() => start()} />
+        ) : activeId === undefined || attempt?.status === 'pending' ? (
+          <StartingSkeleton />
+        ) : (
+          <InterviewChatLoader interviewId={activeId} />
+        )}
       </div>
     </div>
   )

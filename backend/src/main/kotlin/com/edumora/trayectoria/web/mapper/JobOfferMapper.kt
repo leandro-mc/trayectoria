@@ -11,10 +11,12 @@ interface JobOfferMapper {
 
     @Mapping(target = "companyId",   expression = "java(entity.getCompany() != null ? entity.getCompany().getUserId() : 0L)")
     @Mapping(target = "companyName", expression = "java(entity.getCompany() != null ? entity.getCompany().getCompanyName() : null)")
+    @Mapping(target = "companyLogoUrl", expression = "java(entity.getCompany() != null ? entity.getCompany().getLogoUrl() : null)")
     @Mapping(target = "skills",      expression = "java(mapSkills(entity.getSkills()))")
     fun toResponse(entity: JobOfferEntity): JobOfferResponse
 
     @Mapping(target = "companyName", expression = "java(entity.getCompany() != null ? entity.getCompany().getCompanyName() : null)")
+    @Mapping(target = "companyLogoUrl", expression = "java(entity.getCompany() != null ? entity.getCompany().getLogoUrl() : null)")
     @Mapping(target = "skills",      expression = "java(mapSkills(entity.getSkills()))")
     fun toSummaryResponse(entity: JobOfferEntity): JobOfferSummaryResponse
 

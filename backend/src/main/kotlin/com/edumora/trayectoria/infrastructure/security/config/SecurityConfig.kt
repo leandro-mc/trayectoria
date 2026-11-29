@@ -97,6 +97,9 @@ class SecurityConfig(
                     .requestMatchers(HttpMethod.GET, "/v1/job-offers").permitAll()
                     .requestMatchers(HttpMethod.GET, "/v1/job-offers/{id}").permitAll()
 
+                    // Fotos y logos guardados en la base: un <img> no envía token
+                    .requestMatchers(HttpMethod.GET, "/v1/images/{id}").permitAll()
+
                     // Skills catálogo - público
                     .requestMatchers(HttpMethod.GET, "/v1/skills").permitAll()
                     .requestMatchers(
@@ -105,6 +108,10 @@ class SecurityConfig(
                         "/swagger-ui.html",
                         "/actuator/health"
                     ).permitAll()
+                    // Perfiles vistos por terceros. "me" no es numérico, así que no lo alcanzan.
+                    .requestMatchers(HttpMethod.GET, "/v1/companies/{id:[0-9]+}").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/v1/candidates/{id:[0-9]+}").hasRole("COMPANY")
+
                     //  Rutas por rol 
                     .requestMatchers("/v1/candidates/**").hasRole("CANDIDATE")
                     .requestMatchers("/v1/companies/**").hasRole("COMPANY")

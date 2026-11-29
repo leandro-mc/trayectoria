@@ -17,6 +17,7 @@ data class JobApplicationResponse(
     // Info de la oferta — siempre presente
     val jobOfferId: Long,
     val jobOfferTitle: String?,
+    val companyId: Long,
     val companyName: String?,
 
     // Info del candidato — presente en vista de empresa

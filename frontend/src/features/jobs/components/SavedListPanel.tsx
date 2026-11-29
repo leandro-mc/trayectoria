@@ -1,70 +1,81 @@
-// Left panel for /saved — list of saved offers.
-// No search/filter: the user already curated this list intentionally.
+// Left panel for /saved — list of saved offers, with a search box.
 // "Quitar" unsaves without leaving the panel.
 'use client'
 
-import { Bookmark, BookmarkX } from 'lucide-react'
-import { useSavedOffers, useUnsaveOffer } from '@/features/saved-offers/hooks/useSavedOffers'
+import Link from 'next/link'
+import { Bookmark, BookmarkX, SearchX } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { ErrorAlert } from '@/components/ui/error-alert'
+import { CompactPagination } from '@/components/shared/data/Pagination'
+import { SearchInput } from '@/components/shared/forms/SearchInput'
+import { JobCardSkeleton } from '@/components/shared/feedback/PageSkeleton'
+import { useAllSavedOffers, useUnsaveOffer } from '@/features/saved-offers/hooks/useSavedOffers'
 import { useJobsParams } from '../hooks/useJobsParams'
 import { JobOfferCard } from './JobOfferCard'
+import { JOB_TYPE_LABELS, WORK_MODE_LABELS } from '@/config/constants'
 import { ROUTES } from '@/config/routes'
+import { matchesQuery, paginateLocal } from '@/lib/utils/search'
 
-//  Skeleton 
+const PAGE_SIZE = 10
 
-function CardSkeleton() {
-  return (
-    <div className="animate-pulse p-4 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 space-y-3">
-      <div className="h-4 bg-neutral-200 dark:bg-neutral-800 rounded w-3/4" />
-      <div className="h-3 bg-neutral-200 dark:bg-neutral-800 rounded w-1/2" />
-      <div className="flex gap-2">
-        <div className="h-5 bg-neutral-200 dark:bg-neutral-800 rounded-full w-16" />
-        <div className="h-5 bg-neutral-200 dark:bg-neutral-800 rounded-full w-20" />
-      </div>
-    </div>
-  )
-}
-
-//  Unsave button 
+//  Unsave button
 
 function UnsaveButton({ jobOfferId, onUnsave }: {
   jobOfferId: number
   onUnsave:   (id: number) => void
 }) {
   return (
-    <button
+    <Button
+      variant="outline"
+      size="sm"
       onClick={(e) => { e.stopPropagation(); onUnsave(jobOfferId) }}
-      title="Quitar de guardadas"
-      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 hover:border-danger-300 dark:hover:border-red-700 hover:bg-danger-50 dark:hover:bg-red-900/20 text-neutral-400 hover:text-danger-500 text-xs font-medium transition-colors shrink-0"
+      className="text-xs text-muted-foreground hover:border-danger-border hover:bg-danger-tint hover:text-danger-text"
     >
-      <BookmarkX className="w-3.5 h-3.5" />
+      <BookmarkX />
       Quitar
-    </button>
+    </Button>
   )
 }
 
-//  Component 
+//  Component
 
 export function SavedListPanel() {
-  const { selectedId, page, selectJob, setPage } = useJobsParams('/saved')
-  const { data, isLoading }        = useSavedOffers(page)
+  const { selectedId, keyword, page, selectJob, goBackToList, setFilter, setPage } = useJobsParams()
+  const { data: offers, isLoading, isError } = useAllSavedOffers()
   const { mutate: unsave } = useUnsaveOffer()
+
+  const matches = (offers ?? []).filter((o) => matchesQuery(keyword, [
+    o.title, o.companyName, o.location,
+    o.workMode && WORK_MODE_LABELS[o.workMode],
+    o.jobType && JOB_TYPE_LABELS[o.jobType],
+    ...o.skills.map((s) => s.name),
+  ]))
+  const view  = paginateLocal(matches, page, PAGE_SIZE)
+  const total = offers?.length ?? 0
 
   return (
     <div className="flex flex-col h-full">
 
       {/*  Header  */}
-      <div className="px-3 pt-3 pb-2.5 border-b border-neutral-100 dark:border-neutral-800 shrink-0 bg-white dark:bg-neutral-900">
-        <div className="flex items-center gap-2 mb-1">
-          <Bookmark className="w-4 h-4 text-brand-500 shrink-0" />
-          <h2 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+      <div className="px-3 pt-3 pb-2.5 space-y-2 border-b border-border-soft shrink-0 bg-card">
+        <div className="flex items-center gap-2">
+          <Bookmark className="w-4 h-4 text-brand-text shrink-0" aria-hidden="true" />
+          <h2 className="text-sm font-semibold text-foreground">
             Ofertas guardadas
           </h2>
         </div>
-        <p className="text-xs text-neutral-400">
-          {data
-            ? `${data.totalElements} oferta${data.totalElements !== 1 ? 's' : ''} guardada${data.totalElements !== 1 ? 's' : ''}`
-            : ' '
-          }
+
+        <SearchInput
+          value={keyword}
+          onChange={(value) => setFilter('q', value)}
+          placeholder="Buscar por puesto, empresa o habilidad..."
+          label="Buscar en tus ofertas guardadas"
+        />
+
+        <p role="status" className="h-4 text-xs text-muted-foreground">
+          {offers && (keyword
+            ? `${matches.length} de ${total} ${total === 1 ? 'oferta guardada' : 'ofertas guardadas'}`
+            : `${total} ${total === 1 ? 'oferta guardada' : 'ofertas guardadas'}`)}
         </p>
       </div>
 
@@ -72,27 +83,36 @@ export function SavedListPanel() {
       <div className="flex-1 overflow-y-auto px-3 py-2 space-y-2">
 
         {isLoading && (
-          Array.from({ length: 5 }).map((_, i) => <CardSkeleton key={i} />)
+          Array.from({ length: 5 }).map((_, i) => <JobCardSkeleton key={i} />)
         )}
 
-        {!isLoading && data?.content.length === 0 && (
+        {isError && <ErrorAlert>No se pudieron cargar tus ofertas guardadas.</ErrorAlert>}
+
+        {offers && total === 0 && (
           <div className="flex flex-col items-center py-16 text-center">
-            <div className="w-12 h-12 rounded-2xl bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center mx-auto mb-3">
-              <Bookmark className="w-6 h-6 text-neutral-300 dark:text-neutral-600" />
+            <div className="w-12 h-12 rounded-2xl bg-muted flex items-center justify-center mx-auto mb-3">
+              <Bookmark className="w-6 h-6 text-faint" />
             </div>
-            <p className="text-sm font-medium text-neutral-500 dark:text-neutral-400 mb-1">
+            <p className="text-sm font-medium text-muted-foreground mb-1">
               No tenés ofertas guardadas
             </p>
-            <a
-              href={ROUTES.jobs}
-              className="text-xs text-brand-500 hover:text-brand-600 font-medium transition-colors"
-            >
+            <Link href={ROUTES.jobs} className="text-xs font-medium text-brand-text hover:underline">
               Explorar ofertas →
-            </a>
+            </Link>
           </div>
         )}
 
-        {!isLoading && data?.content.map((offer) => (
+        {total > 0 && matches.length === 0 && (
+          <div className="flex flex-col items-center py-16 text-center">
+            <SearchX className="w-8 h-8 text-faint mb-2" aria-hidden="true" />
+            <p className="text-sm font-medium text-muted-foreground">Sin resultados</p>
+            <Button variant="link" size="sm" onClick={() => setFilter('q', '')} className="mt-1 text-xs">
+              Borrar búsqueda
+            </Button>
+          </div>
+        )}
+
+        {view.content.map((offer) => (
           <JobOfferCard
             key={offer.id}
             offer={offer}
@@ -105,7 +125,7 @@ export function SavedListPanel() {
                   unsave(id, {
                     onSuccess: () => {
                       // If the unsaved offer was selected, deselect it
-                      if (selectedId === id) selectJob(-1)
+                      if (selectedId === id) goBackToList()
                     },
                   })
                 }}
@@ -115,28 +135,7 @@ export function SavedListPanel() {
         ))}
       </div>
 
-      {/*  Pagination  */}
-      {data && data.totalPages > 1 && (
-        <div className="flex items-center justify-between px-4 py-3 border-t border-neutral-100 dark:border-neutral-800 shrink-0 bg-white dark:bg-neutral-900">
-          <button
-            disabled={page === 0}
-            onClick={() => setPage(page - 1)}
-            className="text-xs font-medium text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-          >
-            ← Anterior
-          </button>
-          <span className="text-xs text-neutral-400">
-            {page + 1} / {data.totalPages}
-          </span>
-          <button
-            disabled={data.last}
-            onClick={() => setPage(page + 1)}
-            className="text-xs font-medium text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-          >
-            Siguiente →
-          </button>
-        </div>
-      )}
+      <CompactPagination page={view.page} totalPages={view.totalPages} isLast={view.last} onPageChange={setPage} />
     </div>
   )
 }

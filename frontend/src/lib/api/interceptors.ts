@@ -3,6 +3,7 @@
 
 import type { InternalAxiosRequestConfig, AxiosError } from 'axios'
 import { apiClient } from './client'
+import { ROUTES } from '@/config/routes'
 import { tokenStorage } from '@/lib/auth/token.storage'
 import type { AuthResponse } from '@/types/api.types'
 
@@ -42,7 +43,12 @@ apiClient.interceptors.response.use(
   async (error: AxiosError) => {
     const original = error.config as InternalAxiosRequestConfig & { _retry?: boolean }
 
-    if (error.response?.status !== 401 || original._retry) {
+    // /auth/* answers 401 for "wrong credentials" or "bad refresh token": that is a result for
+    // the form to show, not an expired session. Handling it here would reload the login page
+    // (losing the message), and a failing /auth/refresh would wait forever in its own queue.
+    const isAuthRequest = original.url?.startsWith('/auth/') ?? false
+
+    if (error.response?.status !== 401 || original._retry || isAuthRequest) {
       return Promise.reject(error)
     }
 
@@ -100,7 +106,8 @@ function forceLogout(): void {
     useAuthStore.getState().logout()
   })
 
+  // A full navigation (not router.push) on purpose: it drops every in-memory cache and store of the expired session.
   if (typeof window !== 'undefined') {
-    window.location.href = '/login'
+    window.location.href = ROUTES.login
   }
 }

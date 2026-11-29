@@ -1,8 +1,5 @@
-import type { Metadata } from 'next'
 import { PageHeader } from '@/components/shared/layout/PageHeader'
 import { JobOfferForm } from '@/features/company/components/JobOfferForm'
-
-export const metadata: Metadata = { title: 'Nueva oferta' }
 
 export default function NewOfferPage() {
   return (

@@ -34,16 +34,24 @@ npm run dev              # http://localhost:3000
 
 Otros scripts: `npm run build`, `npm run lint`, `npm run type-check`.
 
+### Modo demo (sin backend)
+
+Con `NEXT_PUBLIC_DEMO_MODE=true` la app corre solo en el navegador, con datos ficticios y un acceso de ejemplo con un clic: sin backend ni hosting que mantener. Así se puede publicar gratis (p. ej. en Vercel, Root Directory `frontend`, sin `NEXT_PUBLIC_API_URL`). Con el demo inactivo, `NEXT_PUBLIC_API_URL` es obligatoria y el build de producción falla si falta. Ambas variables se incorporan al compilar, así que cambiarlas exige volver a compilar. Detalle (en inglés) en [`docs/demo-mode.md`](docs/demo-mode.md).
+
 ## Estructura
 
 ```
 src/
-├── app/         # Rutas por rol: (public), (candidate), (company), ai, jobs
+├── app/         # Rutas por rol: (public), (candidate), (company), (workspace)
 ├── features/    # Módulos de dominio: auth, candidate, company, jobs, applications, ai...
 │                #   cada uno con api/, components/, hooks/, schemas/, types/
-├── components/  # shadcn/ui y componentes compartidos
+├── components/  # ui/ (primitivas basadas en shadcn) y shared/ (Logo, Modal, StatusBadge, formularios…)
 ├── lib/         # Cliente Axios, almacenamiento de tokens, utilidades
 └── stores/      # Zustand (auth, ui)
 ```
 
 Flujo de datos: componente → hook personalizado (TanStack Query) → función de API → cliente Axios → backend.
+
+## Sistema de diseño
+
+Los tokens de color (marca burdeos `#932A2B`, superficies neutras y sobrias en claro y oscuro), la tipografía, los componentes compartidos y las convenciones de UI están documentados en [`docs/design-system.md`](docs/design-system.md).
