@@ -2,6 +2,7 @@ import { APPLICATIONS, SAVED_OFFERS } from '../fixtures/applications'
 import { CANDIDATES, COMPANIES, DEMO_PASSWORD } from '../fixtures/accounts'
 import { CURRICULA, INTERVIEWS } from '../fixtures/ai-content'
 import { OFFERS } from '../fixtures/offers'
+import { picture } from '../fixtures/pictures'
 import { skillIds } from '../fixtures/skills'
 import { hashPassword } from './password'
 import { daysFromNow } from './time'
@@ -30,7 +31,7 @@ export function buildSeedDb(): DemoDb {
     const id = userId++
     companyId.set(c.key, id)
     db.users.push({ id, email: c.email, passwordHash, role: 'COMPANY' })
-    db.companies.push({ userId: id, companyName: c.companyName, industry: c.industry, about: c.about, website: c.website, logoUrl: null, location: c.location })
+    db.companies.push({ userId: id, companyName: c.companyName, industry: c.industry, about: c.about, website: c.website, logoUrl: picture(c.key), location: c.location })
   }
 
   const offerId = new Map<string, number>()
@@ -54,7 +55,7 @@ export function buildSeedDb(): DemoDb {
     db.users.push({ id, email: c.email, passwordHash, role: 'CANDIDATE' })
     db.candidates.push({
       userId: id, firstName: c.firstName, lastName: c.lastName, phone: c.phone, location: c.location,
-      bio: c.bio, profileImageUrl: null, linkedinUrl: c.linkedinUrl, githubUrl: c.githubUrl,
+      bio: c.bio, profileImageUrl: picture(c.key), linkedinUrl: c.linkedinUrl, githubUrl: c.githubUrl,
       portfolioUrl: c.portfolioUrl, birthdate: c.birthdate, skillIds: skillIds(c.skills), languages: c.languages,
       workExperiences: c.experience.map((e) => ({ ...e, id: experienceId++ })),
       educations: c.education.map((e) => ({ ...e, id: educationId++ })),

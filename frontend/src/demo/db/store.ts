@@ -10,7 +10,7 @@ import type { DemoDb, IdTable } from './types'
 
 const STORAGE_KEY = 'trayectoria-demo-state'
 /** Bump when DemoDb changes shape: stale state from an older build is then discarded. */
-const STATE_VERSION = 1
+const STATE_VERSION = 2
 
 let current: DemoDb | null = null
 

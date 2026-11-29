@@ -127,6 +127,9 @@ grep -rlE --include=*.js 'trayectoria-demo-state|demo\.trayectoria\.dev|estás v
 
 ### Fictional data
 
+Sample accounts come with illustrated avatars and invented company marks (`fixtures/pictures.ts`), plainly not real
+people or brands.
+
 Typed fixtures in `src/demo/fixtures` are a port of `seed/seed.mjs` and `seed/ai-demo.sql` (same people, offers, statuses
 and ids), plus an example feedback for the finished interview. They are the only source of demo content; dates are
 relative to "now" so the board always looks recently active. Only invented data and `@demo.trayectoria.dev` emails.
