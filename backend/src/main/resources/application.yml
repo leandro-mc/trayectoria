@@ -11,7 +11,13 @@ spring:
     openai:
       api-key: ${OPENAI_API_KEY:sk-not-configured}
 
-  # Timeouts for outgoing HTTP calls made with Spring's RestClient (used by the Gemini provider)
+  # Profile picture uploads
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+  # Timeouts for outgoing HTTP calls made with Spring's RestClient (Gemini and Cloudinary)
   http:
     client:
       connect-timeout: 10s
@@ -52,6 +58,8 @@ spring:
 
 server:
   port: ${PORT:8080}
+  tomcat:
+    max-swallow-size: 20MB   # lets a rejected upload still receive its 413 answer
   servlet:
     context-path: /api       # All endpoints are prefixed with /api
 
@@ -80,10 +88,12 @@ jwt:
   expiration-ms: ${JWT_EXPIRATION_MS:86400000}   # 24 hours
   refresh-expiration-ms: ${JWT_REFRESH_MS:604800000} # 7 days
 
+# Optional. With the three keys, profile pictures go to Cloudinary; without them, to the database.
 cloudinary:
-  cloud-name: ${CLOUDINARY_CLOUD_NAME}
-  api-key: ${CLOUDINARY_API_KEY}
-  api-secret: ${CLOUDINARY_API_SECRET}
+  cloud-name: ${CLOUDINARY_CLOUD_NAME:}
+  api-key: ${CLOUDINARY_API_KEY:}
+  api-secret: ${CLOUDINARY_API_SECRET:}
+  folder: ${CLOUDINARY_FOLDER:trayectoria}
 
 logging:
   level:

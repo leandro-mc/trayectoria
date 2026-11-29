@@ -97,6 +97,9 @@ class SecurityConfig(
                     .requestMatchers(HttpMethod.GET, "/v1/job-offers").permitAll()
                     .requestMatchers(HttpMethod.GET, "/v1/job-offers/{id}").permitAll()
 
+                    // Fotos y logos guardados en la base: un <img> no envía token
+                    .requestMatchers(HttpMethod.GET, "/v1/images/{id}").permitAll()
+
                     // Skills catálogo - público
                     .requestMatchers(HttpMethod.GET, "/v1/skills").permitAll()
                     .requestMatchers(

@@ -9,7 +9,10 @@ import org.springframework.security.authentication.BadCredentialsException
 import org.springframework.security.authentication.DisabledException
 import org.springframework.security.authentication.LockedException
 import org.springframework.validation.FieldError
+import org.springframework.web.HttpMediaTypeNotSupportedException
 import org.springframework.web.HttpRequestMethodNotSupportedException
+import org.springframework.web.multipart.MaxUploadSizeExceededException
+import org.springframework.web.multipart.support.MissingServletRequestPartException
 import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.MissingServletRequestParameterException
 import org.springframework.web.bind.annotation.ExceptionHandler
@@ -114,6 +117,21 @@ class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentTypeMismatchException::class)
     fun handleTypeMismatch(e: MethodArgumentTypeMismatchException) =
         build(HttpStatus.BAD_REQUEST, "Invalid value '${e.value}' for parameter '${e.name}'")
+
+    // Archivo subido mayor al límite (spring.servlet.multipart)
+    @ExceptionHandler(MaxUploadSizeExceededException::class)
+    fun handleTooLarge(e: MaxUploadSizeExceededException) =
+        build(HttpStatus.PAYLOAD_TOO_LARGE, "The image exceeds the 5 MB limit")
+
+    // Falta el archivo en una subida
+    @ExceptionHandler(MissingServletRequestPartException::class)
+    fun handleMissingPart(e: MissingServletRequestPartException) =
+        build(HttpStatus.BAD_REQUEST, "Required file missing: ${e.requestPartName}")
+
+    // Content-Type que el endpoint no admite
+    @ExceptionHandler(HttpMediaTypeNotSupportedException::class)
+    fun handleMediaType(e: HttpMediaTypeNotSupportedException) =
+        build(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Unsupported content type")
 
     // Metodo HTTP no soportado (POST en un endpoint que solo acepta GET)
     @ExceptionHandler(HttpRequestMethodNotSupportedException::class)

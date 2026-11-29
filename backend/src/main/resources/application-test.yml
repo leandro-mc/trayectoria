@@ -22,10 +22,11 @@ jwt:
   expiration-ms: 86400000
   refresh-expiration-ms: 604800000
 
+# Blank: tests store images in the database and never call Cloudinary
 cloudinary:
-  cloud-name: test
-  api-key: test
-  api-secret: test
+  cloud-name: ""
+  api-key: ""
+  api-secret: ""
 
 logging:
   level:
