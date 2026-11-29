@@ -50,6 +50,7 @@ export const QUERY_KEYS = {
   curricula: {
     all:    ['curricula'] as const,
     detail: (id: number) => ['curricula', 'detail', id] as const,
+    generate: (offerId: number) => ['curricula', 'generate', offerId] as const,
     latest: (candidateId: number, offerId: number) =>
       ['curricula', 'latest', candidateId, offerId] as const,
     base: (candidateId: number) =>
@@ -60,5 +61,6 @@ export const QUERY_KEYS = {
   interviews: {
     all:    ['interviews'] as const,
     detail: (id: number) => ['interviews', 'detail', id] as const,
+    start:  (offerId: number) => ['interviews', 'start', offerId] as const,
   },
 } as const

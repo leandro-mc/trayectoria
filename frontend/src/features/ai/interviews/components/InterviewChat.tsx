@@ -3,7 +3,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { CheckCircle2 } from 'lucide-react'
+import { CheckCircle2, RefreshCw } from 'lucide-react'
 import { ChatComposer } from './ChatComposer'
 import { MessageBubble, TypingIndicator } from './ChatMessages'
 import { FeedbackSection } from './FeedbackSection'
@@ -11,6 +11,8 @@ import { useCompleteInterview, useSendMessage } from '../hooks/useInterviews'
 import type { InterviewFeedback, SimulatedInterviewResponse } from '../types/interviews.types'
 import { saveFeedback } from '../utils/feedback-cache'
 import { Button } from '@/components/ui/button'
+import { ErrorAlert } from '@/components/ui/error-alert'
+import { aiErrorMessage } from '@/features/ai/utils'
 import { cn } from '@/lib/utils'
 
 interface InterviewChatProps {
@@ -26,14 +28,14 @@ export function InterviewChat({ interview, initialFeedback, messagesClassName = 
   const scrollRef = useRef<HTMLDivElement>(null)
 
   const isCompleted = interview.status === 'COMPLETED'
-  const { mutate: send,     isPending: sending    } = useSendMessage(interview.id)
-  const { mutate: complete, isPending: completing } = useCompleteInterview(interview.id)
+  const { mutate: send,     isPending: sending,    error: sendError, variables: lastSent } = useSendMessage(interview.id)
+  const { mutate: complete, isPending: completing, error: completeError } = useCompleteInterview(interview.id)
 
   // Keep the newest message in view.
   useEffect(() => {
     const el = scrollRef.current
     if (el) el.scrollTop = el.scrollHeight
-  }, [interview.messages.length, sending])
+  }, [interview.messages.length, sending, sendError, completeError])
 
   function handleComplete() {
     if (!confirm('¿Finalizar la entrevista? Recibirás feedback detallado.')) return
@@ -83,6 +85,21 @@ export function InterviewChat({ interview, initialFeedback, messagesClassName = 
         )}
 
         {feedback && <FeedbackSection feedback={feedback} />}
+
+        {/* The composer is already empty again, so a failed answer is kept here to resend. */}
+        {sendError && lastSent && !sending && (
+          <ErrorAlert>
+            <p>{aiErrorMessage(sendError, 'No se pudo enviar tu respuesta.')}</p>
+            <p className="mt-1 whitespace-pre-wrap text-body">“{lastSent.content}”</p>
+            <Button variant="outline" size="sm" className="mt-2" onClick={() => send(lastSent)}>
+              <RefreshCw />
+              Reenviar
+            </Button>
+          </ErrorAlert>
+        )}
+        {completeError && !completing && (
+          <ErrorAlert>{aiErrorMessage(completeError, 'No se pudo finalizar la entrevista.')}</ErrorAlert>
+        )}
       </div>
 
       {!isCompleted && <ChatComposer sending={sending} onSend={(content) => send({ content })} />}
