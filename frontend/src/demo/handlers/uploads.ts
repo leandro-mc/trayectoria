@@ -25,6 +25,6 @@ export async function imageToDataUrl(body: unknown): Promise<string> {
   canvas.getContext('2d')?.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
   bitmap.close()
 
-  // PNG keeps the transparency of logos; everything else is smaller as JPEG.
-  return file.type === 'image/png' ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.85)
+  // Photos are smaller as JPEG; the other formats may be transparent logos, which PNG keeps.
+  return file.type === 'image/jpeg' ? canvas.toDataURL('image/jpeg', 0.85) : canvas.toDataURL('image/png')
 }

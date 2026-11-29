@@ -119,7 +119,7 @@ grep -rlE --include=*.js 'trayectoria-demo-state|demo\.trayectoria\.dev|estás v
 - **Sessions.** Tokens are opaque strings carrying the email; they do not expire. Passwords are stored hashed with a
   non-cryptographic hash only so a password typed while registering is not readable in storage.
 - **Uploads (avatar/logo).** No server: the image is shrunk to ≤256 px and returned as a data URL, which survives reloads and
-  keeps the state under the `sessionStorage` quota. The real backend has no such endpoints yet, so this is the demo's own behaviour.
+  keeps the state under the `sessionStorage` quota. The real backend stores them in Cloudinary or in its database.
 - **Simulated AI** (no external calls, and the UI says so):
   - *CV generation* is a deterministic template filled from the profile and the offer (matched skills first, a tailored summary).
   - *Mock interview* is a scripted, rotating list of questions that uses the offer's skills; it closes after 8 answers, like the backend.

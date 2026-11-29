@@ -1,5 +1,6 @@
 import { getInitials } from '@/lib/utils/format'
 import { cn } from '@/lib/utils'
+import { resolveImageUrl } from '@/lib/utils/url'
 
 const SIZES = { sm: 'size-8 text-xs', lg: 'size-20 text-2xl' } as const
 const SHAPES = { circle: 'rounded-full', rounded: 'rounded-xl' } as const
@@ -19,7 +20,7 @@ export function Avatar({ name, imageUrl, size = 'sm', shape = 'circle', classNam
   if (imageUrl) {
     // Plain <img>: photos come from the backend's storage host, which next/image would need configured per environment.
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={imageUrl} alt={name} className={cn(box, 'object-cover')} />
+    return <img src={resolveImageUrl(imageUrl)} alt={name} className={cn(box, 'object-cover')} />
   }
 
   return (

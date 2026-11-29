@@ -1,3 +1,13 @@
+import { apiUrl } from '@/config/env'
+
+/**
+ * Pictures kept in the API's database are stored as paths relative to it ("/v1/images/…"), so
+ * they survive a change of domain. Cloudinary and demo-mode addresses are already complete.
+ */
+export function resolveImageUrl(url: string): string {
+  return url.startsWith('/') ? `${apiUrl}${url}` : url
+}
+
 /**
  * Turns a user-typed website into a safe external link. Only http(s) is allowed: a stored
  * "javascript:" or "data:" value must never become a clickable href. A bare domain gets https.

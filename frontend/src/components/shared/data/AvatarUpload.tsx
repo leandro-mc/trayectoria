@@ -5,6 +5,7 @@ import { Camera } from 'lucide-react'
 import { Avatar } from './Avatar'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
+import { IMAGE_TYPES } from '@/lib/utils/image-upload'
 
 interface AvatarUploadProps {
   name:       string
@@ -38,7 +39,7 @@ export function AvatarUpload({ name, imageUrl, shape, uploading, label, onSelect
       <input
         ref={inputRef}
         type="file"
-        accept="image/*"
+        accept={IMAGE_TYPES.join(',')}
         className="hidden"
         onChange={(e) => {
           const file = e.target.files?.[0]

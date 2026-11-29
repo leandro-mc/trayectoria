@@ -94,6 +94,8 @@ GEMINI_API_KEY=...
 
 Then `docker compose up -d` again. The model can be changed with `OPENAI_MODEL` / `GEMINI_MODEL`.
 
+**Photos and logos:** they work with no setup, stored in the database. To use [Cloudinary](https://cloudinary.com) instead, fill in `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` in `.env`.
+
 Useful commands:
 
 ```bash
