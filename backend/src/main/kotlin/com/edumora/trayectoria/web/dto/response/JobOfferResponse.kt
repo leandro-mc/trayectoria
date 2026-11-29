@@ -7,6 +7,7 @@ data class JobOfferResponse(
     val id: Long,
     val companyId: Long,
     val companyName: String?,
+    val companyLogoUrl: String?,
     val title: String,
     val description: String?,
     val responsibilities: String?,
@@ -26,6 +27,7 @@ data class JobOfferResponse(
 data class JobOfferSummaryResponse(
     val id: Long,
     val companyName: String?,
+    val companyLogoUrl: String?,
     val title: String,
     val workMode: String?,
     val jobType: String?,

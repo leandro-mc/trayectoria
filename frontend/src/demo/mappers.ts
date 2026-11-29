@@ -20,9 +20,12 @@ export function toSkills(ids: readonly number[]): SkillResponse[] {
 const companyName = (companyId: number) =>
   getDb().companies.find((c) => c.userId === companyId)?.companyName ?? null
 
+const companyLogo = (companyId: number) =>
+  getDb().companies.find((c) => c.userId === companyId)?.logoUrl ?? null
+
 export function toOfferSummary(o: OfferRecord): JobOfferSummaryResponse {
   return {
-    id: o.id, companyName: companyName(o.companyId), title: o.title, workMode: o.workMode,
+    id: o.id, companyName: companyName(o.companyId), companyLogoUrl: companyLogo(o.companyId), title: o.title, workMode: o.workMode,
     jobType: o.jobType, status: o.status, location: o.location, createdAt: o.createdAt,
     skills: toSkills(o.skillIds),
   }
@@ -31,7 +34,7 @@ export function toOfferSummary(o: OfferRecord): JobOfferSummaryResponse {
 /** Full detail. interviewInstructions is deliberately absent: only the owner's own endpoint returns it. */
 export function toOffer(o: OfferRecord): JobOfferResponse {
   return {
-    id: o.id, companyId: o.companyId, companyName: companyName(o.companyId), title: o.title,
+    id: o.id, companyId: o.companyId, companyName: companyName(o.companyId), companyLogoUrl: companyLogo(o.companyId), title: o.title,
     description: o.description, responsibilities: o.responsibilities, requirements: o.requirements,
     benefits: o.benefits, workMode: o.workMode, jobType: o.jobType, status: o.status,
     location: o.location, requiresInterview: o.requiresInterview, createdAt: o.createdAt,

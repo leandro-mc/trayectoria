@@ -9,6 +9,7 @@ import { ApplyButton } from './ApplyButton'
 import { OwnerActions } from './OwnerActions'
 import { CompanyLink } from '@/features/profiles/components/CompanyLink'
 import { FullScreenToggle } from './FullScreenToggle'
+import { ZoomableAvatar } from '@/components/shared/data/ZoomableAvatar'
 import { useAuthStore } from '@/stores/auth.store'
 import { WORK_MODE_LABELS, JOB_TYPE_LABELS } from '@/config/constants'
 import { formatDate } from '@/lib/utils/date'
@@ -98,8 +99,17 @@ export function JobDetailPanel() {
         <div className={column}>
 
           {/* Company + title */}
-          <div className="mb-3 flex items-start justify-between gap-3">
-            <div className="min-w-0">
+          <div className="mb-3 flex items-start gap-3">
+            {offer.companyLogoUrl && (
+              <ZoomableAvatar
+                name={offer.companyName ?? 'Empresa'}
+                imageUrl={offer.companyLogoUrl}
+                shape="rounded"
+                fit="contain"
+                className="size-12 rounded-lg border border-border"
+              />
+            )}
+            <div className="min-w-0 flex-1">
               <p className="text-xs font-medium mb-1">
                 <CompanyLink companyId={offer.companyId} name={offer.companyName} />
               </p>

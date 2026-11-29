@@ -2,14 +2,18 @@ package com.edumora.trayectoria.images
 
 import com.edumora.trayectoria.BaseIntegrationTest
 import com.edumora.trayectoria.extractField
+import com.edumora.trayectoria.extractLong
+import com.edumora.trayectoria.toJson
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import org.springframework.http.HttpMethod
+import org.springframework.http.MediaType
 import org.springframework.mock.web.MockMultipartFile
 import org.springframework.test.web.servlet.get
 import org.springframework.test.web.servlet.multipart
+import org.springframework.test.web.servlet.post
 import java.io.ByteArrayInputStream
 import javax.imageio.ImageIO
 
@@ -67,6 +71,16 @@ class ProfileImageIntegrationTest : BaseIntegrationTest() {
         val companyId = mockMvc.get("/v1/companies/me") { header("Authorization", "Bearer $token") }
             .andReturn().response.contentAsString.let { objectMapper.readTree(it)["userId"].asLong() }
         mockMvc.get("/v1/companies/$companyId").andExpect { jsonPath("$.logoUrl") { value(url) } }
+
+        // Job offers carry the logo, in the detail and in the lists
+        val offerId = mockMvc.post("/v1/job-offers") {
+            header("Authorization", "Bearer $token")
+            contentType = MediaType.APPLICATION_JSON
+            content = mapOf("title" to "Offer with logo").toJson(objectMapper)
+        }.andReturn().extractLong(objectMapper, "id")
+
+        mockMvc.get("/v1/job-offers/$offerId").andExpect { jsonPath("$.companyLogoUrl") { value(url) } }
+        mockMvc.get("/v1/companies/$companyId").andExpect { jsonPath("$.activeOffers[0].companyLogoUrl") { value(url) } }
     }
 
     @Test

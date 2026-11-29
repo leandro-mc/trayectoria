@@ -30,6 +30,7 @@ export function useUploadLogo() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.company.profile })
       void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.profiles.companies })
+      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.jobs.all })
     },
   })
 }
