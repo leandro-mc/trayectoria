@@ -231,6 +231,7 @@
   --color-brand-tint:           var(--brand-tint);
   --color-brand-tint-strong:    var(--brand-tint-strong);
   --color-scrim:                rgb(0 0 0 / 0.5);            /* modal backdrop: black in both themes */
+  --color-logo-surface:         #FFFFFF;                     /* behind logos: white in both themes, so dark marks stay visible */
   --color-brand-border:         var(--brand-border);
   --color-danger-tint:          var(--danger-tint);
   --color-danger-border:        var(--danger-border);

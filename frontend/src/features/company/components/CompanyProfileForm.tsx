@@ -53,7 +53,7 @@ export function CompanyProfileForm() {
     <FormProvider {...form}>
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
         <div className="flex items-center gap-5 rounded-xl border border-border bg-muted p-5">
-          <AvatarUpload name={displayName} imageUrl={profile?.logoUrl} shape="rounded" uploading={logoUpload.isPending} label="Cambiar logo" onSelect={picker.pick} />
+          <AvatarUpload name={displayName} imageUrl={profile?.logoUrl} shape="rounded" fit="contain" uploading={logoUpload.isPending} label="Cambiar logo" onSelect={picker.pick} />
           <div>
             <p className="text-base font-bold text-foreground">{displayName || 'Tu empresa'}</p>
             <p className="text-sm text-muted-foreground">{profile?.email}</p>

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { GraduationCap, Mail, MapPin } from 'lucide-react'
-import { Avatar } from '@/components/shared/data/Avatar'
+import { ZoomableAvatar } from '@/components/shared/data/ZoomableAvatar'
 import { Badge } from '@/components/ui/badge'
 import { LANGUAGE_LEVEL_LABELS } from '@/config/constants'
 import { formatDate, formatPeriod } from '@/lib/utils/date'
@@ -30,7 +30,7 @@ export function CandidateProfileView({ candidate, actions }: CandidateProfileVie
 
   return (
     <div>
-      <ProfileHero picture={<Avatar name={name} imageUrl={candidate.profileImageUrl} size="lg" shape="rounded" />} actions={actions}>
+      <ProfileHero picture={<ZoomableAvatar name={name} imageUrl={candidate.profileImageUrl} size="lg" shape="rounded" />} actions={actions}>
         <h1 className="text-2xl font-bold tracking-tight text-foreground">{name}</h1>
         {headline && <p className="mt-0.5 text-sm font-medium text-body">{headline}</p>}
         <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">

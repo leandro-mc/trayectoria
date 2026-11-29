@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { Briefcase, Building2, MapPin, SearchX } from 'lucide-react'
-import { Avatar } from '@/components/shared/data/Avatar'
+import { ZoomableAvatar } from '@/components/shared/data/ZoomableAvatar'
 import { EmptyState } from '@/components/shared/feedback/EmptyState'
 import { Badge } from '@/components/ui/badge'
 import { JOB_TYPE_LABELS, WORK_MODE_LABELS } from '@/config/constants'
@@ -44,7 +44,7 @@ export function CompanyPublicProfile({ companyId }: { companyId: number }) {
   return (
     <div>
       <ProfileHero
-        picture={<Avatar name={name} imageUrl={company.logoUrl} size="lg" shape="rounded" />}
+        picture={<ZoomableAvatar name={name} imageUrl={company.logoUrl} size="lg" shape="rounded" fit="contain" />}
         actions={isCompany ? <EditOwnProfile companyId={company.userId} /> : undefined}
       >
         <h1 className="text-2xl font-bold tracking-tight text-foreground">{name}</h1>

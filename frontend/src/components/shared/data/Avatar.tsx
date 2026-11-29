@@ -10,17 +10,19 @@ interface AvatarProps {
   imageUrl?: string | null
   size?:     keyof typeof SIZES
   shape?:    keyof typeof SHAPES
+  /** 'contain' shows the whole picture (logos); 'cover' fills the frame (photos). */
+  fit?:      'cover' | 'contain'
   className?: string
 }
 
 /** Profile photo, or the person's initials on a brand tint when there is none. */
-export function Avatar({ name, imageUrl, size = 'sm', shape = 'circle', className }: AvatarProps) {
+export function Avatar({ name, imageUrl, size = 'sm', shape = 'circle', fit = 'cover', className }: AvatarProps) {
   const box = cn('shrink-0', SIZES[size], SHAPES[shape], size === 'lg' && 'border-2 border-border', className)
 
   if (imageUrl) {
     // Plain <img>: photos come from the backend's storage host, which next/image would need configured per environment.
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={resolveImageUrl(imageUrl)} alt={name} className={cn(box, 'object-cover')} />
+    return <img src={resolveImageUrl(imageUrl)} alt={name} className={cn(box, fit === 'cover' ? 'object-cover' : 'bg-logo-surface object-contain')} />
   }
 
   return (
