@@ -11,6 +11,31 @@ This monorepo contains both halves of the project, with the full commit history 
 | [`backend/`](backend) | REST API, security, AI integration and persistence | Kotlin, Java 21, Spring Boot 3.5, Spring AI, PostgreSQL, Gradle |
 | [`frontend/`](frontend) | Web client for candidates and companies | Next.js 16, React 19, TypeScript, Tailwind CSS 4, shadcn/ui |
 
+## Screenshots
+
+The app running locally with its sample data (the interface is in Spanish; people and companies are fictional).
+
+<img src="docs/screenshots/job-search.png" alt="Job search with the list of offers beside the selected one">
+<p align="center"><sub><b>Job search</b>: filters, list and detail side by side.</sub></p>
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screenshots/candidate-dashboard.png" alt="Candidate dashboard with totals and charts"><br><sub><b>Candidate dashboard</b>: application status, weekly activity and most requested skills.</sub></td>
+    <td width="50%" valign="top"><img src="docs/screenshots/company-dashboard.png" alt="Company dashboard with totals and charts"><br><sub><b>Company dashboard</b>: applications received and offers with most applicants.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screenshots/ai-resume.png" alt="AI-generated CV tailored to a job offer"><br><sub><b>AI CV</b> tailored to a specific offer.</sub></td>
+    <td width="50%" valign="top"><img src="docs/screenshots/ai-interview.png" alt="Chat of a mock interview"><br><sub><b>AI mock interview</b>, chat style.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screenshots/candidate-profile.png" alt="Candidate profile as seen by a company"><br><sub><b>Candidate profile</b>, as a company sees it.</sub></td>
+    <td width="50%" valign="top"><img src="docs/screenshots/dark-mode.png" alt="Full-screen job offer in dark mode"><br><sub><b>Full-screen offer</b> in dark mode.</sub></td>
+  </tr>
+</table>
+
+<img src="docs/screenshots/mobile.png" alt="Three phone screens: dashboard, job list and job detail">
+<p align="center"><sub><b>Responsive</b>: the same app on a phone.</sub></p>
+
 ## Features
 
 **Candidates**

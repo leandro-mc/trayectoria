@@ -11,6 +11,31 @@ Este monorepo contiene las dos partes del proyecto, conservando el historial com
 | [`backend/`](backend) | API REST, seguridad, integración con IA y persistencia | Kotlin, Java 21, Spring Boot 3.5, Spring AI, PostgreSQL, Gradle |
 | [`frontend/`](frontend) | Cliente web para candidatos y empresas | Next.js 16, React 19, TypeScript, Tailwind CSS 4, shadcn/ui |
 
+## Capturas
+
+La aplicación corriendo en local con sus datos de ejemplo (las personas y empresas son ficticias).
+
+<img src="docs/screenshots/job-search.png" alt="Búsqueda de empleos con la lista de ofertas junto a la seleccionada">
+<p align="center"><sub><b>Búsqueda de empleos</b>: filtros, lista y detalle en la misma pantalla.</sub></p>
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screenshots/candidate-dashboard.png" alt="Inicio del candidato con totales y gráficas"><br><sub><b>Inicio del candidato</b>: estado de las postulaciones, actividad semanal y habilidades más pedidas.</sub></td>
+    <td width="50%" valign="top"><img src="docs/screenshots/company-dashboard.png" alt="Inicio de la empresa con totales y gráficas"><br><sub><b>Inicio de la empresa</b>: postulaciones recibidas y ofertas con más postulantes.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screenshots/ai-resume.png" alt="CV generado con IA para una oferta"><br><sub><b>CV con IA</b> adaptado a una oferta concreta.</sub></td>
+    <td width="50%" valign="top"><img src="docs/screenshots/ai-interview.png" alt="Chat de una entrevista simulada"><br><sub><b>Entrevista simulada con IA</b> en formato chat.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screenshots/candidate-profile.png" alt="Perfil de un candidato visto por una empresa"><br><sub><b>Perfil del candidato</b>, como lo ve una empresa.</sub></td>
+    <td width="50%" valign="top"><img src="docs/screenshots/dark-mode.png" alt="Oferta a pantalla completa en modo oscuro"><br><sub><b>Oferta a pantalla completa</b> en modo oscuro.</sub></td>
+  </tr>
+</table>
+
+<img src="docs/screenshots/mobile.png" alt="Tres pantallas de teléfono: inicio, lista de empleos y detalle">
+<p align="center"><sub><b>Adaptable</b>: la misma aplicación en el teléfono.</sub></p>
+
 ## Funcionalidades
 
 **Candidatos**
