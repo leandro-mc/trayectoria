@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { jobsApi } from '../api/jobs.api'
 import { QUERY_KEYS } from '@/config/query-keys'
+import { fetchAllPages } from '@/lib/api/fetch-all-pages'
 import type { ListJobOffersParams, CreateJobOfferRequest } from '../types/jobs.types'
 
 //  Public list 
@@ -42,10 +43,20 @@ export function useInterviewInstructions(id: number | null) {
 
 //  Company: my offers 
 
-export function useMyJobOffers(page = 0) {
+export function useAllMyJobOffers() {
   return useQuery({
-    queryKey: [...QUERY_KEYS.jobs.mine, page],
-    queryFn:  () => jobsApi.getMine({ page, size: 10 }),
+    queryKey: [...QUERY_KEYS.jobs.mine, 'all'],
+    queryFn:  () => fetchAllPages(jobsApi.getMine),
+  })
+}
+
+//  Every active offer (market overview on the candidate dashboard)
+
+export function useAllActiveJobOffers() {
+  return useQuery({
+    queryKey:  [...QUERY_KEYS.jobs.all, 'all-active'],
+    queryFn:   () => fetchAllPages(jobsApi.list),
+    staleTime: 1000 * 60 * 5,
   })
 }
 

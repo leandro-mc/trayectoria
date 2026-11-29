@@ -1,24 +1,32 @@
 'use client'
 
 import { useState } from 'react'
-import { Briefcase, ExternalLink, Trash2 } from 'lucide-react'
-import { FilterChip } from '@/components/shared/data/FilterChip'
-import { PageHeader } from '@/components/shared/layout/PageHeader'
+import Link from 'next/link'
+import { Briefcase, ExternalLink, SearchX, Trash2 } from 'lucide-react'
+import { FilterChip, FilterChipRow } from '@/components/shared/data/FilterChip'
+import { Pagination } from '@/components/shared/data/Pagination'
+import { ApplicationStatusBadge } from '@/components/shared/data/StatusBadge'
 import { EmptyState } from '@/components/shared/feedback/EmptyState'
 import { CardSkeleton } from '@/components/shared/feedback/PageSkeleton'
-import { Pagination } from '@/components/shared/data/Pagination'
-import { useMyApplications, useWithdrawApplication } from '@/features/applications/hooks/useApplications'
-import { formatDate } from '@/lib/utils/date'
-import { ROUTES } from '@/config/routes'
-import type { ApplicationStatus } from '@/types/global.types'
-import Link from 'next/link'
-import { ApplicationStatusBadge } from '@/components/shared/data/StatusBadge'
+import { SearchInput } from '@/components/shared/forms/SearchInput'
+import { PageHeader } from '@/components/shared/layout/PageHeader'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { ErrorAlert } from '@/components/ui/error-alert'
+import { useAllMyApplications, useWithdrawApplication } from '@/features/applications/hooks/useApplications'
+import { ROUTES } from '@/config/routes'
+import { formatDate } from '@/lib/utils/date'
+import { matchesQuery, paginateLocal } from '@/lib/utils/search'
+import type { ApplicationStatus } from '@/types/global.types'
 
-const STATUS_TABS: { label: string; value: ApplicationStatus | 'ALL' }[] = [
+type Tab = ApplicationStatus | 'ALL'
+
+const PAGE_SIZE = 10
+
+const STATUS_TABS: { label: string; value: Tab }[] = [
   { label: 'Todas',       value: 'ALL'       },
   { label: 'Pendientes',  value: 'PENDING'   },
+  { label: 'Vistas',      value: 'VIEWED'    },
   { label: 'En revisión', value: 'IN_REVIEW' },
   { label: 'Aceptadas',   value: 'ACCEPTED'  },
   { label: 'Rechazadas',  value: 'REJECTED'  },
@@ -26,26 +34,49 @@ const STATUS_TABS: { label: string; value: ApplicationStatus | 'ALL' }[] = [
 
 export default function ApplicationsPage() {
   const [page, setPage]           = useState(0)
-  const [activeTab, setActiveTab] = useState<ApplicationStatus | 'ALL'>('ALL')
+  const [query, setQuery]         = useState('')
+  const [activeTab, setActiveTab] = useState<Tab>('ALL')
 
-  const { data, isLoading } = useMyApplications(page)
+  const { data: applications, isLoading, isError } = useAllMyApplications()
   const { mutate: withdraw, isPending: withdrawing } = useWithdrawApplication()
 
-  const filtered = data?.content.filter(
-    (a) => activeTab === 'ALL' || a.status === activeTab,
-  ) ?? []
+  // The search narrows the list first, so each tab's count matches what it will show.
+  const found  = (applications ?? []).filter((a) => matchesQuery(query, [a.jobOfferTitle, a.companyName]))
+  const shown  = found.filter((a) => activeTab === 'ALL' || a.status === activeTab)
+  const view   = paginateLocal(shown, page, PAGE_SIZE)
+  const total  = applications?.length ?? 0
+
+  function search(value: string) {
+    setQuery(value)
+    setPage(0)
+  }
+
+  function clearFilters() {
+    search('')
+    setActiveTab('ALL')
+  }
 
   return (
     <div>
-      <PageHeader title="Mis Postulaciones" description="Seguí el estado de tus aplicaciones" />
+      <PageHeader title="Mis Postulaciones" description="Seguí el estado de tus aplicaciones" className="mb-5" />
 
-      {/* Status tabs */}
-      <div role="group" aria-label="Filtrar por estado" className="mb-6 flex gap-1.5 overflow-x-auto pb-1">
-        {STATUS_TABS.map((tab) => (
-          <FilterChip key={tab.value} active={activeTab === tab.value} onClick={() => { setActiveTab(tab.value); setPage(0) }}>
-            {tab.label}
-          </FilterChip>
-        ))}
+      <SearchInput
+        value={query}
+        onChange={search}
+        placeholder="Buscar por puesto o empresa..."
+        label="Buscar en tus postulaciones"
+        className="mb-3"
+      />
+
+      <div className="mb-2">
+        <FilterChipRow label="Filtrar por estado">
+          {STATUS_TABS.map((tab) => (
+            <FilterChip key={tab.value} active={activeTab === tab.value} onClick={() => { setActiveTab(tab.value); setPage(0) }}>
+              {tab.label}
+              {applications && ` (${tab.value === 'ALL' ? found.length : found.filter((a) => a.status === tab.value).length})`}
+            </FilterChip>
+          ))}
+        </FilterChipRow>
       </div>
 
       {/* Loading */}
@@ -55,8 +86,10 @@ export default function ApplicationsPage() {
         </div>
       )}
 
-      {/* Empty */}
-      {!isLoading && filtered.length === 0 && (
+      {isError && <ErrorAlert>No se pudieron cargar tus postulaciones.</ErrorAlert>}
+
+      {/* Empty: nothing yet vs. nothing that matches */}
+      {applications && total === 0 && (
         <EmptyState
           icon={Briefcase}
           title="No hay postulaciones"
@@ -64,24 +97,31 @@ export default function ApplicationsPage() {
           action={{ label: 'Buscar empleos', href: ROUTES.jobs }}
         />
       )}
+      {total > 0 && shown.length === 0 && (
+        <EmptyState
+          icon={SearchX}
+          title="Sin resultados"
+          description="Ninguna postulación coincide con la búsqueda o el estado elegido."
+          action={{ label: 'Limpiar filtros', onClick: clearFilters }}
+        />
+      )}
 
       {/* List */}
-      {!isLoading && filtered.length > 0 && (
+      {view.content.length > 0 && (
         <div className="space-y-3">
-          {filtered.map((app) => (
-            <Card padding="md"
-              key={app.id}
-              className="flex items-start gap-4"
-            >
+          {view.content.map((app) => (
+            <Card padding="md" key={app.id} className="flex items-start gap-4">
               <div className="flex-1 min-w-0">
                 <div className="flex items-start justify-between gap-3 mb-1">
-                  <div>
-                    <p className="text-sm font-semibold text-foreground">
+                  <div className="min-w-0">
+                    <Link href={ROUTES.publicJob(app.jobOfferId)} className="text-sm font-semibold text-foreground hover:text-brand-text hover:underline">
                       {app.jobOfferTitle}
-                    </p>
+                    </Link>
                     {app.companyName && (
-                      <p className="text-xs text-muted-foreground">
-                        {app.companyName}
+                      <p className="text-xs">
+                        <Link href={ROUTES.companyPublic(app.companyId)} className="text-muted-foreground hover:text-brand-text hover:underline">
+                          {app.companyName}
+                        </Link>
                       </p>
                     )}
                   </div>
@@ -114,14 +154,12 @@ export default function ApplicationsPage() {
             </Card>
           ))}
 
-          {data && (
-            <Pagination
-              page={data.page}
-              totalPages={data.totalPages}
-              totalElements={data.totalElements}
-              onPageChange={(p) => { setPage(p); window.scrollTo({ top: 0 }) }}
-            />
-          )}
+          <Pagination
+            page={view.page}
+            totalPages={view.totalPages}
+            totalElements={view.totalElements}
+            onPageChange={setPage}
+          />
         </div>
       )}
     </div>

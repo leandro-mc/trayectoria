@@ -1,8 +1,9 @@
 // Company-side: list and manage applications for a specific offer
 
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueries, useMutation, useQueryClient } from '@tanstack/react-query'
 import { applicationsApi } from '../api/applications.api'
 import { QUERY_KEYS } from '@/config/query-keys'
+import { fetchAllPages } from '@/lib/api/fetch-all-pages'
 import type { UpdateApplicationStatusRequest } from '../types/applications.types'
 
 export function useJobApplications(offerId: number, page = 0) {
@@ -10,6 +11,21 @@ export function useJobApplications(offerId: number, page = 0) {
     queryKey: [...QUERY_KEYS.applications.forOffer(offerId), page],
     queryFn:  () => applicationsApi.getForOffer(offerId, { page, size: 20 }),
     enabled:  !!offerId,
+  })
+}
+
+/** Every application received by each of the given offers, for the company dashboard. */
+export function useApplicationsForOffers(offerIds: readonly number[]) {
+  return useQueries({
+    queries: offerIds.map((offerId) => ({
+      queryKey: [...QUERY_KEYS.applications.forOffer(offerId), 'all'],
+      queryFn:  () => fetchAllPages((params) => applicationsApi.getForOffer(offerId, params)),
+    })),
+    combine: (results) => ({
+      applications: results.flatMap((r) => r.data ?? []),
+      isLoading:    results.some((r) => r.isLoading),
+      isError:      results.some((r) => r.isError),
+    }),
   })
 }
 
@@ -34,6 +50,7 @@ export function useUpdateApplicationStatus() {
       data: UpdateApplicationStatusRequest
     }) => applicationsApi.updateStatus(id, data),
     onSuccess: (updated) => {
+      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.company.stats })
       // Invalidate the specific offer's applications list
       void queryClient.invalidateQueries({
         queryKey: QUERY_KEYS.applications.forOffer(updated.jobOfferId),

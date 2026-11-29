@@ -1,6 +1,6 @@
 // Split-panel layout for /saved.
 // Identical structure to JobsPageContent — only difference is the left panel:
-// SavedListPanel instead of JobListPanel (no search, feeds from saved-offers API).
+// SavedListPanel instead of JobListPanel (feeds from the saved-offers API).
 'use client'
 
 import { Bookmark } from 'lucide-react'
@@ -13,14 +13,14 @@ import { useJobsParams } from '../hooks/useJobsParams'
 import { cn } from '@/lib/utils'
 
 function JobAIRouter() {
-  const { mode } = useJobsParams('/saved')
+  const { mode } = useJobsParams()
   if (mode === 'cv')        return <JobCVPanel />
   if (mode === 'interview') return <JobInterviewPanel />
   return null
 }
 
 export function SavedPageContent() {
-  const { selectedId, isAIMode } = useJobsParams('/saved')
+  const { selectedId, isAIMode } = useJobsParams()
 
   return (
     <div className="flex h-full overflow-hidden">

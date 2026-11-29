@@ -1,6 +1,6 @@
 'use client'
 
-import { useRouter, useSearchParams } from 'next/navigation'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useCallback } from 'react'
 import type { WorkMode, JobType } from '@/types/global.types'
 import type { ListJobOffersParams } from '../types/jobs.types'
@@ -18,9 +18,9 @@ function toJobType(value: string): JobType | undefined {
   return valid.includes(value as JobType) ? (value as JobType) : undefined
 }
 
-// Single hook that owns all URL state for /jobs and /saved.
-// basePath defaults to '/jobs' — pass '/saved' from SavedPageContent.
-export function useJobsParams(basePath = '/jobs') {
+// Single hook that owns all URL state for /jobs and /saved. Updates stay on the current page.
+export function useJobsParams() {
+  const basePath     = usePathname()
   const searchParams = useSearchParams()
   const router       = useRouter()
 
