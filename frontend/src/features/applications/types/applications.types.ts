@@ -9,6 +9,7 @@ export interface JobApplicationResponse {
   // Info de la oferta — siempre presente
   jobOfferId:     number
   jobOfferTitle:  string | null
+  companyId:      number
   companyName:    string | null
 
   // Info del candidato — presente en vista de empresa

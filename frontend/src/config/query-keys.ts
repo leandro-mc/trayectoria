@@ -40,6 +40,12 @@ export const QUERY_KEYS = {
     check: (jobOfferId: number) => ['saved-offers', 'check', jobOfferId] as const,
   },
 
+  //  Public profiles 
+  profiles: {
+    company:   (id: number) => ['profiles', 'company', id] as const,
+    candidate: (id: number) => ['profiles', 'candidate', id] as const,
+  },
+
   //  Skills Catalog 
   skills: {
     catalog:          ['skills', 'catalog'] as const,

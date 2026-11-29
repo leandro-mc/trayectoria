@@ -6,6 +6,7 @@ import { useJobOffer } from '../hooks/useJobOffers'
 import { useJobsParams } from '../hooks/useJobsParams'
 import { SaveButton } from './SaveButton'
 import { ApplyButton } from './ApplyButton'
+import { CompanyLink } from '@/features/profiles/components/CompanyLink'
 import { useAuthStore } from '@/stores/auth.store'
 import { WORK_MODE_LABELS, JOB_TYPE_LABELS } from '@/config/constants'
 import { formatDate } from '@/lib/utils/date'
@@ -96,8 +97,8 @@ export function JobDetailPanel() {
 
         {/* Company + title */}
         <div className="mb-3">
-          <p className="text-xs font-medium text-subtle mb-1">
-            {offer.companyName ?? 'Empresa'}
+          <p className="text-xs font-medium mb-1">
+            <CompanyLink companyId={offer.companyId} name={offer.companyName} />
           </p>
           <h2 className="text-lg font-bold text-foreground leading-tight">
             {offer.title}

@@ -5,6 +5,7 @@ import { registerCompanyRoutes } from './company'
 import { registerCurriculumRoutes } from './curricula'
 import { registerInterviewRoutes } from './interviews'
 import { registerJobRoutes } from './jobs'
+import { registerProfileRoutes } from './profiles'
 import { registerSavedOfferRoutes } from './saved-offers'
 import { registerSkillRoutes } from './skills'
 
@@ -20,6 +21,7 @@ export function registerAllRoutes(): void {
   registerSavedOfferRoutes()
   registerCandidateRoutes()
   registerCompanyRoutes()
+  registerProfileRoutes()
   registerCurriculumRoutes()
   registerInterviewRoutes()
 }

@@ -46,6 +46,7 @@ export function toApplication(a: ApplicationRecord): JobApplicationResponse {
   return {
     id: a.id, status: a.status, appliedAt: a.appliedAt, updatedAt: a.updatedAt,
     jobOfferId: a.jobOfferId, jobOfferTitle: offer?.title ?? null,
+    companyId: offer?.companyId ?? 0,
     companyName: offer ? companyName(offer.companyId) : null,
     candidateId: a.candidateId, candidateFirstName: candidate?.firstName ?? null,
     candidateLastName: candidate?.lastName ?? null,

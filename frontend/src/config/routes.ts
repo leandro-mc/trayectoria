@@ -9,7 +9,12 @@ export const ROUTES = {
   publicJobs:        '/jobs' as const,
   publicJob:         (id: number) => `/jobs?id=${id}` as const,
 
-  //  Candidate 
+  //  Public profiles
+  companyPublic:   (id: number) => `/companies/${id}` as const,
+  /** Companies only, for candidates who applied to their offers. */
+  candidatePublic: (id: number) => `/candidates/${id}` as const,
+
+  //  Candidate
   dashboard:    '/dashboard' as const,
   profile:      '/profile' as const,
   jobs:         '/jobs' as const,
