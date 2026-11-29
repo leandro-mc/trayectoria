@@ -2,6 +2,7 @@
 
 import { Logo } from '@/components/shared/brand/Logo'
 import { SidebarLink } from './SidebarLink'
+import { SidebarToggle } from './SidebarToggle'
 import { useActiveSection, useMenuNavigation } from '@/lib/navigation/hooks'
 import { HOME_ROUTE, NAV_ITEMS, getActiveHref } from '@/config/navigation'
 import { cn } from '@/lib/utils'
@@ -26,14 +27,19 @@ export function Sidebar({ role }: { role: UserRole }) {
         collapsed ? 'w-16' : 'w-60',
       )}
     >
+      {/* Open: logo and toggle share the top row. Closed: the toggle drops just below the logo.
+          Same elements in both, so keyboard focus stays on the button when it moves. */}
       <div className={cn(
-        'flex h-12 shrink-0 items-center border-b border-border',
-        collapsed ? 'justify-center px-2' : 'px-4',
+        'flex shrink-0 items-center',
+        collapsed ? 'flex-col gap-2' : 'h-12 justify-between gap-2 border-b border-border pl-4 pr-2',
       )}>
-        <Logo href={HOME_ROUTE[role]} collapsed={collapsed} />
+        <div className={cn('min-w-0', collapsed && 'flex h-12 w-full items-center justify-center border-b border-border')}>
+          <Logo href={HOME_ROUTE[role]} collapsed={collapsed} />
+        </div>
+        <SidebarToggle />
       </div>
 
-      <nav aria-label="Principal" className="flex-1 space-y-0.5 overflow-y-auto px-2 py-4">
+      <nav aria-label="Principal" className={cn('flex-1 space-y-0.5 overflow-y-auto px-2 pb-4', collapsed ? 'pt-2' : 'pt-4')}>
         {items.map(({ href, icon, label }) => (
           <SidebarLink
             key={href}
