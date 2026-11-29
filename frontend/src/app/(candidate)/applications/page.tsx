@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { Suspense } from 'react'
 import Link from 'next/link'
 import { Briefcase, ExternalLink, SearchX, Trash2 } from 'lucide-react'
 import { FilterChip, FilterChipRow } from '@/components/shared/data/FilterChip'
@@ -15,6 +15,7 @@ import { Card } from '@/components/ui/card'
 import { ErrorAlert } from '@/components/ui/error-alert'
 import { useAllMyApplications, useWithdrawApplication } from '@/features/applications/hooks/useApplications'
 import { ROUTES } from '@/config/routes'
+import { useQueryState } from '@/lib/navigation/hooks'
 import { formatDate } from '@/lib/utils/date'
 import { matchesQuery, paginateLocal } from '@/lib/utils/search'
 import type { ApplicationStatus } from '@/types/global.types'
@@ -32,10 +33,11 @@ const STATUS_TABS: { label: string; value: Tab }[] = [
   { label: 'Rechazadas',  value: 'REJECTED'  },
 ]
 
-export default function ApplicationsPage() {
-  const [page, setPage]           = useState(0)
-  const [query, setQuery]         = useState('')
-  const [activeTab, setActiveTab] = useState<Tab>('ALL')
+function Applications() {
+  const [params, setParams] = useQueryState()
+  const page      = Number(params.get('page') ?? 0) || 0
+  const query     = params.get('q') ?? ''
+  const activeTab = STATUS_TABS.find((t) => t.value === params.get('status'))?.value ?? 'ALL'
 
   const { data: applications, isLoading, isError } = useAllMyApplications()
   const { mutate: withdraw, isPending: withdrawing } = useWithdrawApplication()
@@ -46,15 +48,8 @@ export default function ApplicationsPage() {
   const view   = paginateLocal(shown, page, PAGE_SIZE)
   const total  = applications?.length ?? 0
 
-  function search(value: string) {
-    setQuery(value)
-    setPage(0)
-  }
-
-  function clearFilters() {
-    search('')
-    setActiveTab('ALL')
-  }
+  const search       = (value: string) => setParams({ q: value, page: null })
+  const clearFilters = () => setParams({ q: null, status: null, page: null })
 
   return (
     <div>
@@ -71,7 +66,7 @@ export default function ApplicationsPage() {
       <div className="mb-2">
         <FilterChipRow label="Filtrar por estado">
           {STATUS_TABS.map((tab) => (
-            <FilterChip key={tab.value} active={activeTab === tab.value} onClick={() => { setActiveTab(tab.value); setPage(0) }}>
+            <FilterChip key={tab.value} active={activeTab === tab.value} onClick={() => setParams({ status: tab.value === 'ALL' ? null : tab.value, page: null })}>
               {tab.label}
               {applications && ` (${tab.value === 'ALL' ? found.length : found.filter((a) => a.status === tab.value).length})`}
             </FilterChip>
@@ -158,10 +153,18 @@ export default function ApplicationsPage() {
             page={view.page}
             totalPages={view.totalPages}
             totalElements={view.totalElements}
-            onPageChange={setPage}
+            onPageChange={(p) => setParams({ page: p })}
           />
         </div>
       )}
     </div>
+  )
+}
+
+export default function ApplicationsPage() {
+  return (
+    <Suspense>
+      <Applications />
+    </Suspense>
   )
 }

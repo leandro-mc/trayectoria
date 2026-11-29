@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { Suspense } from 'react'
 import Link from 'next/link'
 import { ListChecks, Plus, SearchX, X } from 'lucide-react'
 import { FilterChip, FilterChipRow } from '@/components/shared/data/FilterChip'
@@ -17,7 +17,8 @@ import { ROUTES } from '@/config/routes'
 import { OfferRow, OfferRowSkeleton } from '@/features/company/components/OfferRow'
 import { useAllMyJobOffers } from '@/features/jobs/hooks/useJobOffers'
 import { matchesQuery, paginateLocal } from '@/lib/utils/search'
-import type { JobStatus, JobType, WorkMode } from '@/types/global.types'
+import { useQueryState } from '@/lib/navigation/hooks'
+import type { JobStatus } from '@/types/global.types'
 
 type StatusFilter = JobStatus | 'ALL'
 
@@ -30,20 +31,20 @@ const STATUS_TABS: { label: string; value: StatusFilter }[] = [
   { label: 'Cerradas',   value: 'CLOSED' },
 ]
 
-const NO_FILTERS = { query: '', status: 'ALL' as StatusFilter, workMode: '' as WorkMode | '', jobType: '' as JobType | '' }
+const NO_FILTERS = { q: null, status: null, workMode: null, jobType: null }
 
-export default function CompanyOffersPage() {
-  const [page, setPage]       = useState(0)
-  const [filters, setFilters] = useState(NO_FILTERS)
+function CompanyOffers() {
+  const [params, setParams] = useQueryState()
   const { data: offers, isLoading, isError } = useAllMyJobOffers()
 
-  const { query, status, workMode, jobType } = filters
+  const page     = Number(params.get('page') ?? 0) || 0
+  const query    = params.get('q') ?? ''
+  const status   = STATUS_TABS.find((t) => t.value === params.get('status'))?.value ?? 'ALL'
+  const workMode = Object.keys(WORK_MODE_LABELS).find((v) => v === params.get('workMode')) ?? ''
+  const jobType  = Object.keys(JOB_TYPE_LABELS).find((v) => v === params.get('jobType')) ?? ''
   const isFiltered = query !== '' || status !== 'ALL' || workMode !== '' || jobType !== ''
 
-  function change(next: Partial<typeof NO_FILTERS>) {
-    setFilters((current) => ({ ...current, ...next }))
-    setPage(0)
-  }
+  const change = (next: Record<string, string | null>) => setParams({ ...next, page: null })
 
   // Everything but the status first, so each status tab can show its own count.
   const found = (offers ?? []).filter((o) =>
@@ -74,7 +75,7 @@ export default function CompanyOffersPage() {
       <div className="mb-3 flex flex-col gap-2 sm:flex-row">
         <SearchInput
           value={query}
-          onChange={(value) => change({ query: value })}
+          onChange={(value) => change({ q: value })}
           placeholder="Buscar por puesto, ubicación o habilidad..."
           label="Buscar en tus ofertas"
           className="flex-1"
@@ -83,7 +84,7 @@ export default function CompanyOffersPage() {
           <NativeSelect
             aria-label="Filtrar por modalidad"
             value={workMode}
-            onChange={(e) => change({ workMode: e.target.value as WorkMode | '' })}
+            onChange={(e) => change({ workMode: e.target.value })}
             className="h-9 flex-1 text-sm sm:w-40"
           >
             <option value="">Toda modalidad</option>
@@ -92,7 +93,7 @@ export default function CompanyOffersPage() {
           <NativeSelect
             aria-label="Filtrar por jornada"
             value={jobType}
-            onChange={(e) => change({ jobType: e.target.value as JobType | '' })}
+            onChange={(e) => change({ jobType: e.target.value })}
             className="h-9 flex-1 text-sm sm:w-44"
           >
             <option value="">Toda jornada</option>
@@ -104,7 +105,7 @@ export default function CompanyOffersPage() {
       <div className="mb-2">
         <FilterChipRow label="Filtrar por estado">
           {STATUS_TABS.map((tab) => (
-            <FilterChip key={tab.value} active={status === tab.value} onClick={() => change({ status: tab.value })}>
+            <FilterChip key={tab.value} active={status === tab.value} onClick={() => change({ status: tab.value === 'ALL' ? null : tab.value })}>
               {tab.label}
               {offers && ` (${tab.value === 'ALL' ? found.length : found.filter((o) => o.status === tab.value).length})`}
             </FilterChip>
@@ -165,8 +166,16 @@ export default function CompanyOffersPage() {
         page={view.page}
         totalPages={view.totalPages}
         totalElements={view.totalElements}
-        onPageChange={setPage}
+        onPageChange={(p) => setParams({ page: p })}
       />
     </div>
+  )
+}
+
+export default function CompanyOffersPage() {
+  return (
+    <Suspense>
+      <CompanyOffers />
+    </Suspense>
   )
 }
