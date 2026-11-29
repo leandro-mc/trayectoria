@@ -28,7 +28,8 @@ export function AppShell({ role, children, layout = 'scroll' }: AppShellProps) {
         {layout === 'scroll' ? (
           // min-h-0 is required on a flex child with overflow; without it the column
           // grows past its container and squashes the bottom nav to 0px.
-          <div className="min-h-0 flex-1 overflow-y-auto">
+          // relative: keeps absolutely positioned content (e.g. screen-reader text) inside this scroller.
+          <div className="relative min-h-0 flex-1 overflow-y-auto">
             <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
               {children}
             </main>

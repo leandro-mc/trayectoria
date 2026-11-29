@@ -19,7 +19,7 @@ interface ChartCardProps {
 /** Frame of every dashboard chart: title, loading and empty states, and a text alternative. */
 export function ChartCard({ title, description, loading, emptyText, isEmpty, table, className, children }: ChartCardProps) {
   return (
-    <Card padding="md" className={cn('flex min-w-0 flex-col', className)}>
+    <Card padding="md" className={cn('relative flex min-w-0 flex-col', className)}>
       <h2 className="text-sm font-semibold text-foreground">{title}</h2>
       {description && <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>}
 
@@ -31,17 +31,20 @@ export function ChartCard({ title, description, loading, emptyText, isEmpty, tab
         ) : (
           <>
             {children}
-            <table className="sr-only">
-              <caption>{title}</caption>
-              <thead>
-                <tr><th scope="col">{table.head[0]}</th><th scope="col">{table.head[1]}</th></tr>
-              </thead>
-              <tbody>
-                {table.rows.map(([label, value]) => (
-                  <tr key={label}><th scope="row">{label}</th><td>{value}</td></tr>
-                ))}
-              </tbody>
-            </table>
+            {/* The wrapper is what gets hidden: sr-only on the table itself would not clip its caption. */}
+            <div className="sr-only">
+              <table>
+                <caption>{title}</caption>
+                <thead>
+                  <tr><th scope="col">{table.head[0]}</th><th scope="col">{table.head[1]}</th></tr>
+                </thead>
+                <tbody>
+                  {table.rows.map(([label, value]) => (
+                    <tr key={label}><th scope="row">{label}</th><td>{value}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </>
         )}
       </div>
