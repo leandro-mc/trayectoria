@@ -1,7 +1,7 @@
 # Demo mode
 
 The frontend can run **without a backend**. With demo mode on, nothing leaves the browser: an in-browser mock
-answers every API call with fictional data, a banner says so, and `/login` offers one-click sample accounts. It
+answers every API call with fictional data, a "Demo" tag in the top bar says so, and `/login` offers one-click sample accounts. It
 exists so the app can be published for free (e.g. on Vercel) as a portfolio piece that a recruiter can use end to end.
 
 | | Demo mode **on** | Demo mode **off** (default) |
@@ -85,7 +85,7 @@ answers locally in demo mode.
 ### Not in the production bundle
 
 Everything under `src/demo` is reachable through a single module, `@/demo` (`src/demo/index.ts`), loaded only with
-`import('@/demo')` (axios adapter, `React.lazy` for the banner, the login shortcuts and the AI notes), always behind
+`import('@/demo')` (axios adapter, `React.lazy` for the tag, the login shortcuts and the AI notes), always behind
 `isDemoMode`. ESLint forbids static imports of it (type-only imports are fine).
 
 Turbopack does not drop a dynamic `import()` just because `isDemoMode` is a constant in another module, so
@@ -115,7 +115,7 @@ grep -rlE --include=*.js 'trayectoria-demo-state|demo\.trayectoria\.dev|estás v
   There is no AI service that could be down, so the demo never reports one as unavailable.
 - **State.** `src/demo/db` holds the "tables" in memory and mirrors them to `sessionStorage` after every mutating request. It is
   **per tab**: nothing is shared between visitors and closing the tab starts again from the fixtures. "Restablecer datos de demo"
-  (banner) re-seeds and reloads.
+  (in the "Demo" tag's menu) re-seeds and reloads.
 - **Sessions.** Tokens are opaque strings carrying the email; they do not expire. Passwords are stored hashed with a
   non-cryptographic hash only so a password typed while registering is not readable in storage.
 - **Uploads (avatar/logo).** No server: the image is shrunk to ≤256 px and returned as a data URL, which survives reloads and

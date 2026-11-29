@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { LayoutDashboard } from 'lucide-react'
 import { Breadcrumbs } from './Breadcrumbs'
+import { DemoBadgeSlot } from './DemoBadgeSlot'
 import { ThemeToggle } from './ThemeToggle'
 import { useAuthStore } from '@/stores/auth.store'
 import { HOME_ROUTE } from '@/config/navigation'
@@ -37,6 +38,7 @@ export function PublicNavbar({ hideAuthButtons = false }: PublicNavbarProps) {
 
       {/* Right side */}
       <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+        <DemoBadgeSlot />
         <span className={cn('contents', deeper && 'hidden sm:contents')}>
           <ThemeToggle />
         </span>

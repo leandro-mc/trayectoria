@@ -6,6 +6,7 @@ import { useNavStore } from '@/stores/nav.store'
 import type { UserRole } from '@/types/global.types'
 import { AccountMenu } from './AccountMenu'
 import { Breadcrumbs } from './Breadcrumbs'
+import { DemoBadgeSlot } from './DemoBadgeSlot'
 import { ThemeToggle } from './ThemeToggle'
 
 /**
@@ -24,6 +25,7 @@ export function AppHeader({ role }: { role: UserRole }) {
       </div>
 
       <div className="flex shrink-0 items-center gap-1.5">
+        <DemoBadgeSlot />
         <ThemeToggle />
         <span aria-hidden="true" className="h-5 w-px bg-border" />
         <AccountMenu role={role} />
