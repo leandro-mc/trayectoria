@@ -75,6 +75,7 @@ PAIRS = [
     ("brand-text",         "chrome-active",TEXT,"current section"),
     ("accent-foreground",  "chrome-hover",TEXT, "hovered icon button on navigation"),
     ("ring",               "chrome",      UI,   "focus ring vs navigation"),
+    ("primary",            "card",        UI,   "brand fill (buttons, chart bars) vs card"),
     ("ring",               "background",  UI,   "focus ring vs page"),
     ("ring",               "card",        UI,   "focus ring vs card"),
     ("input",              "raised",      UI,   "input border vs field"),

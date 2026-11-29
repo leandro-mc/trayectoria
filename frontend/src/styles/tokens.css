@@ -12,8 +12,8 @@
 @theme static {
   /*  Brand: burgundy built around #932A2B (step 600, exact).
       Single accent for the whole product: actions, links, focus, active states.
-      Light UI uses 600/700 for fills; dark UI lifts to 500 (fills) and 400 (text)
-      because #932A2B alone is only ~2.3:1 on dark surfaces.  */
+      Light UI uses 600/700 for fills. #932A2B alone is only ~2.2:1 on dark surfaces,
+      so the dark UI has its own lifted, matte steps (wine, below).  */
   --color-brand-50: #FFF4F3;
   --color-brand-100: #FEE7E4;
   --color-brand-200: #FACDC8;
@@ -24,6 +24,11 @@
   --color-brand-700: #762222;
   --color-brand-800: #5A1919;
   --color-brand-900: #3D1110;
+
+  /*  Dark theme brand: muted wine, as close to #932A2B as dark surfaces allow.
+      500 fills (3:1 on the card, white text 5.9:1); 300 text and focus (4.5:1 everywhere).  */
+  --color-wine-300: #CF878C;
+  --color-wine-500: #AA4147;
 
   /*  Neutral: achromatic greys (no warm/cool cast) for calm, sober surfaces.  */
   --color-neutral-0: #FFFFFF;
@@ -176,7 +181,7 @@
   --popover:              var(--color-neutral-900);
   --popover-foreground:   var(--color-neutral-100);
 
-  --primary:              var(--color-brand-500);
+  --primary:              var(--color-wine-500);
   --primary-foreground:   var(--color-neutral-0);
   --secondary:            var(--color-neutral-800);
   --secondary-foreground: var(--color-neutral-300);
@@ -192,9 +197,9 @@
 
   --border:               var(--color-neutral-800);
   --input:                var(--color-neutral-500);
-  --ring:                 var(--color-brand-400);
+  --ring:                 var(--color-wine-300);
 
-  --brand-text:           var(--color-brand-400);
+  --brand-text:           var(--color-wine-300);
   --brand-tint:           color-mix(in oklab, var(--color-brand-900) 20%, transparent);
   --brand-tint-strong:    color-mix(in oklab, var(--color-brand-900) 40%, transparent);
   --brand-border:         var(--color-brand-800);
@@ -253,6 +258,7 @@
   --color-input:                var(--input);
   --color-ring:                 var(--ring);
   --color-brand-text:           var(--brand-text);
+  --color-logo-mark:            var(--color-brand-600);      /* the exact red of the tab icon, in both themes */
   --color-brand-tint:           var(--brand-tint);
   --color-brand-tint-strong:    var(--brand-tint-strong);
   --color-scrim:                rgb(0 0 0 / 0.5);            /* modal backdrop: black in both themes */

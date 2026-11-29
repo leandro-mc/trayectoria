@@ -21,8 +21,9 @@ Step `600` is exactly `#932A2B`; the rest of the scale is built around it and st
 |---|---|---|---|---|---|---|---|---|---|---|
 | Hex | `#FFF4F3` | `#FEE7E4` | `#FACDC8` | `#F5A6A0` | `#E67A74` | `#C84746` | **`#932A2B`** | `#762222` | `#5A1919` | `#3D1110` |
 
-`#932A2B` is 8.1:1 on white but only about 2.3:1 on dark surfaces, so the dark theme lifts the brand: fills use
-`500` (white text 4.7:1) and text and links use `400` (6.3:1 on the card).
+`#932A2B` is 8.1:1 on white but only about 2.2:1 on dark surfaces, so the dark theme has two matte wine steps of
+its own: `wine-500` `#AA4147` for fills (3:1 on the card, white text 5.9:1) and `wine-300` `#CF878C` for text,
+links and focus (6.4:1 on the card). The logo mark keeps `#932A2B` in both themes, matching the tab icon.
 
 ### Neutrals are achromatic
 

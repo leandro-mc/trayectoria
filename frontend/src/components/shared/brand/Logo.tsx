@@ -24,7 +24,7 @@ export function Logo({ href, collapsed = false, className }: LogoProps) {
     >
       <span
         aria-hidden="true"
-        className="grid size-8 shrink-0 place-items-center rounded-md bg-primary font-display text-lg font-semibold leading-none text-primary-foreground transition-colors group-hover:bg-primary/90"
+        className="grid size-8 shrink-0 place-items-center rounded-md bg-logo-mark font-display text-lg font-semibold leading-none text-primary-foreground transition-opacity group-hover:opacity-90"
       >
         T
       </span>
