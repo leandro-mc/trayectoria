@@ -1,7 +1,5 @@
 'use client'
 
-import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { Logo } from '@/components/shared/brand/Logo'
 import { SidebarLink } from './SidebarLink'
 import { useActiveSection, useMenuNavigation } from '@/lib/navigation/hooks'
@@ -13,10 +11,8 @@ import type { UserRole } from '@/types/global.types'
 
 /** Desktop navigation for both roles; only the nav list differs (config/navigation.ts). */
 export function Sidebar({ role }: { role: UserRole }) {
-  const pathname      = usePathname()
-  const collapsed     = useUIStore((s) => s.sidebarCollapsed)
-  const toggleSidebar = useUIStore((s) => s.toggleSidebar)
-
+  const pathname   = usePathname()
+  const collapsed  = useUIStore((s) => s.sidebarCollapsed)
   const section    = useActiveSection()
   const fromMenu   = useMenuNavigation()
 
@@ -50,18 +46,6 @@ export function Sidebar({ role }: { role: UserRole }) {
           />
         ))}
       </nav>
-
-      <div className={cn('flex shrink-0 border-t border-border p-2', collapsed ? 'justify-center' : 'justify-end')}>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          onClick={toggleSidebar}
-          className="text-muted-foreground hover:text-foreground"
-          aria-label={collapsed ? 'Expandir barra lateral' : 'Contraer barra lateral'}
-        >
-          {collapsed ? <ChevronRight /> : <ChevronLeft />}
-        </Button>
-      </div>
     </aside>
   )
 }
