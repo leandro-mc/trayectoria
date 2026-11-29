@@ -20,7 +20,10 @@ function JobAIRouter() {
 }
 
 export function SavedPageContent() {
-  const { selectedId, isAIMode } = useJobsParams()
+  const { selectedId, isAIMode, isFullScreen } = useJobsParams()
+
+  // The AI panels already come without the list, so they look the same either way.
+  if (isFullScreen && !isAIMode) return <JobDetailPanel />
 
   return (
     <div className="flex h-full overflow-hidden">

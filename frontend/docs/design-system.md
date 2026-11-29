@@ -160,6 +160,8 @@ The header always shows **a back button and a breadcrumb**. Pages never add thei
 - A new route needs an entry in `describeLocation` (`lib/navigation/trail.ts`). A page showing a named entity
   calls `useEntityTitle('offer:3', offer?.title)` so the breadcrumb shows its name.
 - After saving a form use `useGoBack()`, which returns to where the user came from.
+- An offer can be expanded from the split screen (`view=full`). Links to an offer from anywhere else use
+  `ROUTES.offerFullScreen`, so the user is not moved into the job search.
 
 ## Conventions
 

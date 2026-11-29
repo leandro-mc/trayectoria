@@ -72,7 +72,7 @@ export function CompanyPublicProfile({ companyId }: { companyId: number }) {
               {company.activeOffers.map((offer) => (
                 <li key={offer.id}>
                   <Link
-                    href={ROUTES.publicJob(offer.id)}
+                    href={ROUTES.offerFullScreen(offer.id)}
                     className="flex h-full flex-col gap-2 rounded-xl border border-border p-4 transition-colors hover:border-brand-border hover:bg-hover"
                   >
                     <span className="flex items-start gap-2">

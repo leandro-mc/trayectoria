@@ -109,7 +109,7 @@ function Applications() {
               <div className="flex-1 min-w-0">
                 <div className="flex items-start justify-between gap-3 mb-1">
                   <div className="min-w-0">
-                    <Link href={ROUTES.publicJob(app.jobOfferId)} className="text-sm font-semibold text-foreground hover:text-brand-text hover:underline">
+                    <Link href={ROUTES.offerFullScreen(app.jobOfferId)} className="text-sm font-semibold text-foreground hover:text-brand-text hover:underline">
                       {app.jobOfferTitle}
                     </Link>
                     {app.companyName && (
@@ -129,7 +129,7 @@ function Applications() {
 
               <div className="flex items-center gap-1 shrink-0">
                 <Button asChild variant="ghost" size="icon-sm" className="text-muted-foreground hover:text-foreground">
-                  <Link href={ROUTES.publicJob(app.jobOfferId)} aria-label={`Ver oferta ${app.jobOfferTitle ?? ''}`.trim()}>
+                  <Link href={ROUTES.offerFullScreen(app.jobOfferId)} aria-label={`Ver oferta ${app.jobOfferTitle ?? ''}`.trim()}>
                     <ExternalLink />
                   </Link>
                 </Button>

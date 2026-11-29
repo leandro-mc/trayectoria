@@ -37,6 +37,8 @@ export function useJobsParams() {
   const page     = searchParams.get('page') ? Number(searchParams.get('page')) : 0
 
   const isAIMode = mode === 'cv' || mode === 'interview'
+  // The offer alone, without the list beside it.
+  const isFullScreen = selectedId !== null && searchParams.get('view') === 'full'
 
   // Typed params ready to pass directly into useJobOffers — no conversion needed
   const filterParams: ListJobOffersParams = {
@@ -58,7 +60,11 @@ export function useJobsParams() {
   }, [router, searchParams, basePath])
 
   const selectJob = useCallback((id: number) => {
-    push({ id: String(id), mode: null })
+    push({ id: String(id), mode: null, view: null })
+  }, [push])
+
+  const setFullScreen = useCallback((full: boolean) => {
+    push({ view: full ? 'full' : null })
   }, [push])
 
   const setMode = useCallback((m: JobsMode) => {
@@ -66,12 +72,12 @@ export function useJobsParams() {
   }, [push])
 
   const goBackToList = useCallback(() => {
-    push({ id: null, mode: null })
+    push({ id: null, mode: null, view: null })
   }, [push])
 
   // key must match a URL param name: 'q' | 'workMode' | 'jobType'
   const setFilter = useCallback((key: string, value: string) => {
-    push({ [key]: value || null, page: null, id: null, mode: null })
+    push({ [key]: value || null, page: null, id: null, mode: null, view: null })
   }, [push])
 
   const setPage = useCallback((p: number) => {
@@ -83,6 +89,7 @@ export function useJobsParams() {
     selectedId,
     mode,
     isAIMode,
+    isFullScreen,
     filterParams,   // pass directly to useJobOffers
     // Individual values — for filter UI display
     keyword:  keyword  ?? '',
@@ -92,6 +99,7 @@ export function useJobsParams() {
     // Actions
     selectJob,
     setMode,
+    setFullScreen,
     goBackToList,
     setFilter,
     setPage,

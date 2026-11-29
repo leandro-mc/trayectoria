@@ -7,7 +7,8 @@ export const ROUTES = {
   registerCandidate: '/register/candidate' as const,
   registerCompany:   '/register/company' as const,
   publicJobs:        '/jobs' as const,
-  publicJob:         (id: number) => `/jobs?id=${id}` as const,
+  /** An offer on its own, for links from outside the job board. */
+  offerFullScreen:   (id: number) => `/jobs?id=${id}&view=full` as const,
 
   //  Public profiles
   companyPublic:   (id: number) => `/companies/${id}` as const,

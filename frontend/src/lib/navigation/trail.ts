@@ -27,7 +27,7 @@ export interface TrailNode {
 const MAX_LENGTH = 10
 
 /** Query parameters that pick a sub-view; the rest (filters, page) are state of the list. */
-const SELECTION = ['id', 'mode', 'app']
+const SELECTION = ['id', 'mode', 'app', 'view']
 
 function withQuery(path: string, params: URLSearchParams): string {
   const query = params.toString()
@@ -62,14 +62,21 @@ export function describeLocation(pathname: string, search: URLSearchParams, role
     const chain: TrailNode[] = [section(pathname, listHref)]
     if (id) {
       const offerKey = `${pathname}:offer:${id}`
-      chain.push({
-        key: offerKey, href: selected({ id }), label: 'Oferta', titleId: `offer:${id}`,
-        slot: `${pathname}:offer`, closesTo: pathname,
-      })
+      const isFullScreen = search.get('view') === 'full'
+      const offer: TrailNode = isFullScreen
+        ? {
+          key: `${offerKey}:full`, href: selected({ id, view: 'full' }), label: 'Oferta', titleId: `offer:${id}`,
+          closesTo: offerKey,
+        }
+        : {
+          key: offerKey, href: selected({ id }), label: 'Oferta', titleId: `offer:${id}`,
+          slot: `${pathname}:offer`, closesTo: pathname,
+        }
+      chain.push(offer)
       const mode = search.get('mode')
       if (mode === 'cv' || mode === 'interview') {
         chain.push({
-          key: `${offerKey}:${mode}`, href: full, closesTo: offerKey,
+          key: `${offer.key}:${mode}`, href: full, closesTo: offer.key,
           label: mode === 'cv' ? 'CV personalizado' : 'Entrevista IA',
         })
       }
@@ -145,6 +152,15 @@ export function describeLocation(pathname: string, search: URLSearchParams, role
   return []
 }
 
+/**
+ * Puts `node` on top of `base`. Right after another view of the same entity (an offer expanded
+ * from the split screen) its name would appear twice, so the step says what changed instead.
+ */
+function stack(base: readonly TrailNode[], node: TrailNode): TrailNode[] {
+  const repeats = node.titleId !== undefined && base.at(-1)?.titleId === node.titleId
+  return [...base, repeats ? { ...node, titleId: undefined, label: 'Pantalla completa' } : node]
+}
+
 /** The trail after arriving at the location described by `chain`. */
 export function advanceTrail(trail: readonly TrailNode[], chain: readonly TrailNode[]): TrailNode[] {
   const target = chain.at(-1)
@@ -153,15 +169,15 @@ export function advanceTrail(trail: readonly TrailNode[], chain: readonly TrailN
 
   // Already visited: this is going back (or changing filters of the current view).
   const at = trail.findIndex((node) => node.key === target.key)
-  if (at >= 0) return [...trail.slice(0, at), target]
+  if (at >= 0) return stack(trail.slice(0, at), target)
 
   const top = trail[trail.length - 1]!
   // A sibling replaces the open one; so does the view the open one was on top of.
   if ((top.slot && top.slot === target.slot) || top.closesTo === target.key) {
-    return [...trail.slice(0, -1), target]
+    return stack(trail.slice(0, -1), target)
   }
 
-  const next = [...trail, target]
+  const next = stack(trail, target)
   // Very long walks keep the starting point and the most recent steps.
   return next.length > MAX_LENGTH ? [next[0]!, ...next.slice(1 - MAX_LENGTH)] : next
 }
