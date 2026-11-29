@@ -21,6 +21,8 @@ interface JobApplicationMapper {
         expression = "java(entity.getJobOffer() != null ? entity.getJobOffer().getId() : 0L)")
     @Mapping(target = "jobOfferTitle",
         expression = "java(entity.getJobOffer() != null ? entity.getJobOffer().getTitle() : null)")
+    @Mapping(target = "companyId",
+        expression = "java(entity.getJobOffer() != null && entity.getJobOffer().getCompany() != null ? entity.getJobOffer().getCompany().getUserId() : 0L)")
     @Mapping(target = "companyName",
         expression = "java(entity.getJobOffer() != null && entity.getJobOffer().getCompany() != null ? entity.getJobOffer().getCompany().getCompanyName() : null)")
     @Mapping(target = "candidateId",

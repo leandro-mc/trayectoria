@@ -105,6 +105,10 @@ class SecurityConfig(
                         "/swagger-ui.html",
                         "/actuator/health"
                     ).permitAll()
+                    // Perfiles vistos por terceros. "me" no es numérico, así que no lo alcanzan.
+                    .requestMatchers(HttpMethod.GET, "/v1/companies/{id:[0-9]+}").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/v1/candidates/{id:[0-9]+}").hasRole("COMPANY")
+
                     //  Rutas por rol 
                     .requestMatchers("/v1/candidates/**").hasRole("CANDIDATE")
                     .requestMatchers("/v1/companies/**").hasRole("COMPANY")

@@ -33,5 +33,8 @@ interface JobOfferRepository : JpaRepository<JobOfferEntity, Long>,
     """)
     fun findByIdWithSkills(id: Long): Optional<JobOfferEntity>
 
+    // A company's public profile lists its open offers, newest first
+    fun findByCompanyUserIdAndStatusOrderByCreatedAtDesc(companyUserId: Long, status: String): List<JobOfferEntity>
+
     fun countByCompanyUserIdAndStatus(companyUserId: Long, status: String): Long
 }

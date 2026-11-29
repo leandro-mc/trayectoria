@@ -41,6 +41,9 @@ interface JobApplicationRepository : JpaRepository<JobApplicationEntity, Long> {
 
     fun existsByIdAndCandidateUserId(id: Long, candidateId: Long): Boolean
 
+    // Whether this candidate ever applied to one of the company's offers (profile visibility)
+    fun existsByCandidateUserIdAndJobOfferCompanyUserId(candidateUserId: Long, companyUserId: Long): Boolean
+
     fun countByJobOfferCompanyUserId(companyUserId: Long): Long
     fun countByJobOfferCompanyUserIdAndStatus(companyUserId: Long, status: String): Long
 }
