@@ -24,14 +24,18 @@ export function ColumnChart({ items }: { items: readonly ColumnItem[] }) {
             aria-label={item.tooltip}
             className="group relative flex h-full min-w-0 flex-1 flex-col items-center justify-end rounded-t-md outline-none hover:bg-hover focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
-            {item.value > 0 && (index === peak || index === last) && (
-              <span aria-hidden="true" className="mb-1 text-xs font-semibold tabular-nums text-foreground">{item.value}</span>
-            )}
             <span
               aria-hidden="true"
-              className="block w-full max-w-6 rounded-t bg-primary"
+              className="relative block w-full max-w-6 shrink-0 rounded-t bg-primary"
               style={{ height: `${(item.value / max) * 100}%` }}
-            />
+            >
+              {/* Floats over the bar: inside the column's flex box it would squeeze the bar. */}
+              {item.value > 0 && (index === peak || index === last) && (
+                <span className="absolute bottom-full left-1/2 mb-1 -translate-x-1/2 text-xs font-semibold tabular-nums text-foreground">
+                  {item.value}
+                </span>
+              )}
+            </span>
             <ChartTooltip
               className={cn(
                 'bottom-full mb-1',

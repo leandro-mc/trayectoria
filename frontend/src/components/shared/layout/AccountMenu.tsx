@@ -15,12 +15,14 @@ import type { UserRole } from '@/types/global.types'
 interface AccountViewProps {
   name?:         string | null
   imageUrl?:     string | null
+  /** 'contain' for company logos, which a crop would cut. */
+  imageFit?:     'cover' | 'contain'
   profileHref:   string
   profileLabel:  string
   roleLabel:     string
 }
 
-function AccountView({ name, imageUrl, profileHref, profileLabel, roleLabel }: AccountViewProps) {
+function AccountView({ name, imageUrl, imageFit, profileHref, profileLabel, roleLabel }: AccountViewProps) {
   const email  = useAuthStore((s) => s.user?.email)
   const logout = useLogout()
   const fromMenu = useMenuNavigation()
@@ -33,7 +35,7 @@ function AccountView({ name, imageUrl, profileHref, profileLabel, roleLabel }: A
         aria-label={`Cuenta de ${displayName}`}
         className="group flex min-w-0 items-center gap-2 rounded-full py-0.5 pl-0.5 pr-2 text-left outline-none transition-colors hover:bg-hover focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=open]:bg-hover"
       >
-        <Avatar name={displayName} imageUrl={imageUrl} className="size-7 text-[11px]" />
+        <Avatar name={displayName} imageUrl={imageUrl} fit={imageFit} className="size-7 text-[11px]" />
         <span className="hidden max-w-40 truncate text-xs font-semibold text-foreground sm:block">{displayName}</span>
         <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
       </DropdownMenuTrigger>
@@ -76,6 +78,7 @@ function CompanyAccount() {
     <AccountView
       name={data?.companyName}
       imageUrl={data?.logoUrl}
+      imageFit="contain"
       profileHref={ROUTES.companyProfile}
       profileLabel="Mi empresa"
       roleLabel="Empresa"
