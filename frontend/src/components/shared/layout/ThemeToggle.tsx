@@ -29,7 +29,7 @@ export function ThemeToggle() {
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          size="icon"
+          size="icon-sm"
           className="text-muted-foreground hover:text-foreground"
           aria-label="Cambiar tema"
         >

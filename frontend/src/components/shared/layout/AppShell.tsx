@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { AppHeader } from './AppHeader'
 import { Sidebar } from './Sidebar'
 import { MobileBottomNav } from './MobileBottomNav'
 import type { UserRole } from '@/types/global.types'
@@ -13,7 +14,7 @@ interface AppShellProps {
   layout?:  'scroll' | 'panels'
 }
 
-/** Sidebar + content column + mobile bottom bar, shared by every signed-in layout. */
+/** Sidebar + header + content column + mobile bottom bar, shared by every signed-in layout. */
 export function AppShell({ role, children, layout = 'scroll' }: AppShellProps) {
   return (
     // h-dvh, not h-screen: 100vh includes the mobile address bar and pushes the bottom nav off-screen.
@@ -23,6 +24,7 @@ export function AppShell({ role, children, layout = 'scroll' }: AppShellProps) {
       <Sidebar role={role} />
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <AppHeader role={role} />
         {layout === 'scroll' ? (
           // min-h-0 is required on a flex child with overflow; without it the column
           // grows past its container and squashes the bottom nav to 0px.
