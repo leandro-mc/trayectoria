@@ -66,15 +66,69 @@ La aplicación corriendo en local con sus datos de ejemplo (las personas y empre
 
 ## Arquitectura
 
-```
-┌──────────────────────┐   HTTPS / JSON (JWT)   ┌────────────────────────────┐     ┌────────────┐
-│  frontend (Next.js)  │ ─────────────────────▶ │  backend (Spring Boot)     │ ──▶ │ PostgreSQL │
-│  :3000               │ ◀───────────────────── │  API REST · :8080/api      │ ◀── │   :5434    │
-└──────────────────────┘                        └─────────────┬──────────────┘     └────────────┘
-                                                              │
-                                                              ▼
-                                                        API de OpenAI o Gemini (CV + entrevistas)
-```
+TrayectorIA es un monorepo con dos aplicaciones desplegables: un cliente **Next.js** y una API REST **Spring Boot** sin estado con **PostgreSQL**, y un proveedor de IA intercambiable. Los diagramas siguen el código de este repositorio y se generan desde [`docs/architecture/src`](docs/architecture/src).
+
+### Visión general
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/01-system-architecture-dark.png">
+  <img src="docs/architecture/01-system-architecture.png" alt="Arquitectura del sistema: candidatos y empresas, Next.js en Vercel, Spring Boot en Railway, PostgreSQL, proveedores de IA y Cloudinary" width="100%">
+</picture>
+<p align="center"><sub>Candidatos y empresas usan la app Next.js, que habla con una API sin estado dueña de PostgreSQL y de los proveedores de IA.</sub></p>
+
+### Backend
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/04-backend-architecture-dark.png">
+  <img src="docs/architecture/04-backend-architecture.png" alt="Capas del backend: web, application con casos de uso y puertos de salida, infrastructure" width="100%">
+</picture>
+<p align="center"><sub>Una clase por caso de uso. Los servicios externos (LLM, almacenamiento de imágenes, voz) están tras puertos de salida; la persistencia pasa por repositorios de Spring Data.</sub></p>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/07-ai-flow-dark.png">
+  <img src="docs/architecture/07-ai-flow.png" alt="Funciones de IA: generación de CV y entrevistas simuladas tras AiGenerationPort con proveedores OpenAI y Gemini" width="100%">
+</picture>
+<p align="center"><sub>**Funciones de IA.** El CV a medida y las entrevistas simuladas comparten un puerto; `AI_PROVIDER=openai|gemini` elige el adaptador al arrancar.</sub></p>
+
+### Frontend
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/05-frontend-architecture-dark.png">
+  <img src="docs/architecture/05-frontend-architecture.png" alt="Flujo de datos del frontend y adaptador de Axios del modo demo" width="100%">
+</picture>
+<p align="center"><sub>Módulos por funcionalidad con un único flujo de datos. En modo demo, un adaptador de Axios sustituye la red por un mock en el navegador, así la app se publica gratis.</sub></p>
+
+### Seguridad
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/06-auth-flow-dark.png">
+  <img src="docs/architecture/06-auth-flow.png" alt="Flujo de autenticación: login, guarda de rutas, JWT Bearer, refresh ante 401" width="100%">
+</picture>
+<p align="center"><sub>JWT sin estado con control de roles en el borde de Next.js y en Spring Security; los 401 concurrentes comparten un solo refresh.</sub></p>
+
+### Modelo de datos
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/08-data-model-dark.png">
+  <img src="docs/architecture/08-data-model.png" alt="Diagrama entidad-relación de las 20 tablas de PostgreSQL" width="100%">
+</picture>
+<p align="center"><sub>20 tablas creadas por las migraciones Flyway V1–V3. Las líneas punteadas son `ON DELETE SET NULL`; el resto hace cascade.</sub></p>
+
+### Despliegue y entornos
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/02-deployment-dark.png">
+  <img src="docs/architecture/02-deployment.png" alt="Topología de despliegue: monorepo de GitHub hacia Vercel y Railway" width="100%">
+</picture>
+<p align="center"><sub>Un monorepo, dos despliegues: `frontend/` en Vercel y `backend/` como imagen Docker en Railway. Las variables `NEXT_PUBLIC_*` se fijan al compilar.</sub></p>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/03-local-environment-dark.png">
+  <img src="docs/architecture/03-local-environment.png" alt="Entorno local con Docker Compose: base de datos, backend, frontend y jobs de datos demo" width="100%">
+</picture>
+<p align="center"><sub>`docker compose up --build` levanta todo el stack y carga datos de demostración ficticios.</sub></p>
+
+<sub>Diagramas hechos con [stack-diagram](https://github.com/caru-ini/stack-diagram); los logos son marcas de sus propietarios. GitHub elige la versión clara u oscura según tu tema.</sub>
 
 ## Ejecutar con Docker (recomendado)
 
