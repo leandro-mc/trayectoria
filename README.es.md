@@ -2,6 +2,8 @@
 
 > Read in English: [README.md](README.md)
 
+[![Backend CI](https://github.com/leandro-mc/trayectoria/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/leandro-mc/trayectoria/actions/workflows/backend-ci.yml) [![Frontend CI](https://github.com/leandro-mc/trayectoria/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/leandro-mc/trayectoria/actions/workflows/frontend-ci.yml) [![Compose smoke test](https://github.com/leandro-mc/trayectoria/actions/workflows/compose-smoke.yml/badge.svg)](https://github.com/leandro-mc/trayectoria/actions/workflows/compose-smoke.yml)
+
 **Plataforma de networking laboral con IA** que conecta candidatos con empresas. Los candidatos arman su perfil, obtienen un CV generado con IA a medida de una oferta y practican entrevistas simuladas; las empresas publican ofertas y gestionan postulaciones.
 
 Este monorepo contiene las dos partes del proyecto, conservando el historial completo de commits de cada una:
@@ -127,6 +129,14 @@ TrayectorIA es un monorepo con dos aplicaciones desplegables: un cliente **Next.
   <img src="docs/architecture/03-local-environment.png" alt="Entorno local con Docker Compose: base de datos, backend, frontend y jobs de datos demo" width="100%">
 </picture>
 <p align="center"><sub>`docker compose up --build` levanta todo el stack y carga datos de demostración ficticios.</sub></p>
+
+### CI/CD
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/09-ci-cd-pipeline-dark.png">
+  <img src="docs/architecture/09-ci-cd-pipeline.png" alt="Pipeline CI/CD: tres workflows de GitHub Actions y los despliegues en Vercel y Railway" width="100%">
+</picture>
+<p align="center"><sub>Tres workflows verifican cada push y pull request: **Backend CI** (build con Gradle, JUnit 5 con Testcontainers, imagen Docker), **Frontend CI** (lint, tipos, builds con API y en modo demo con verificación del bundle, imagen Docker) y un **smoke test con Compose** (`docker compose up`, jobs de datos, login demo). Los despliegues vienen de las integraciones Git de Vercel y Railway.</sub></p>
 
 <sub>Diagramas hechos con [stack-diagram](https://github.com/caru-ini/stack-diagram); los logos son marcas de sus propietarios. GitHub elige la versión clara u oscura según tu tema.</sub>
 

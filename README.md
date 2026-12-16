@@ -2,6 +2,8 @@
 
 > Leer en español: [README.es.md](README.es.md)
 
+[![Backend CI](https://github.com/leandro-mc/trayectoria/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/leandro-mc/trayectoria/actions/workflows/backend-ci.yml) [![Frontend CI](https://github.com/leandro-mc/trayectoria/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/leandro-mc/trayectoria/actions/workflows/frontend-ci.yml) [![Compose smoke test](https://github.com/leandro-mc/trayectoria/actions/workflows/compose-smoke.yml/badge.svg)](https://github.com/leandro-mc/trayectoria/actions/workflows/compose-smoke.yml)
+
 **AI-powered job networking platform** that connects candidates with companies. Candidates build a profile, get an AI-generated CV tailored to a job offer and practice mock interviews; companies publish offers and manage applications.
 
 This monorepo contains both halves of the project, with the full commit history of each one preserved:
@@ -127,6 +129,14 @@ TrayectorIA is a monorepo with two deployable apps: a **Next.js** client and a s
   <img src="docs/architecture/03-local-environment.png" alt="Local environment with Docker Compose: database, backend, frontend and seed jobs" width="100%">
 </picture>
 <p align="center"><sub>`docker compose up --build` starts the whole stack and loads fictional demo data.</sub></p>
+
+### CI/CD
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/09-ci-cd-pipeline-dark.png">
+  <img src="docs/architecture/09-ci-cd-pipeline.png" alt="CI/CD pipeline: three GitHub Actions workflows and the Vercel and Railway deploys" width="100%">
+</picture>
+<p align="center"><sub>Three workflows verify every push and pull request: **Backend CI** (Gradle build, JUnit 5 with Testcontainers, Docker image), **Frontend CI** (lint, type-check, API and demo builds with bundle checks, Docker image) and a **compose smoke test** (`docker compose up`, seed jobs, demo login). Deploys come from the Vercel and Railway Git integrations.</sub></p>
 
 <sub>Diagrams made with [stack-diagram](https://github.com/caru-ini/stack-diagram); logos are trademarks of their owners. Light and dark versions are picked from your GitHub theme.</sub>
 

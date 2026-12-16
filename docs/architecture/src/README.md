@@ -14,6 +14,7 @@ plus a tiny layer on top of its template: `gen.py` for placement helpers and an 
 | `06-auth-flow` | Login, route guard, Bearer JWT, 401 → refresh → retry |
 | `07-ai-flow` | CV generation and mock interviews behind `AiGenerationPort` |
 | `08-data-model` | The 20 tables created by Flyway V1–V3 |
+| `09-ci-cd-pipeline` | The three GitHub Actions workflows and how deploys relate to them |
 
 Each diagram exists as light and dark (`*-dark.png`); the README picks one with `prefers-color-scheme`.
 
@@ -30,7 +31,7 @@ bash docs/architecture/src/build.sh            # all diagrams
 
 ## Keep them honest
 
-They describe what the repository contains today: there is no CI pipeline and no payment flow, so none is drawn.
+They describe what the repository contains today: there is no payment flow, so none is drawn, and deploys come from the Vercel and Railway Git integrations, not from Actions.
 When the stack changes (a workflow is added, a table is created), update the matching `dNN.py` in the same PR.
 
 Logos are trademarks of their owners (sources: devicon, gilbarbara/logos, Lucide).
