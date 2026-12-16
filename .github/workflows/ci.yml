@@ -53,28 +53,46 @@ jobs:
       - name: Test summary (counts read from the JUnit XML reports)
         if: always()
         run: |
-          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
-          import glob
+          python3 - <<'PY'
+          import glob, os
           import xml.etree.ElementTree as ET
+
           total = failed = errors = skipped = 0
-          rows = []
+          classes, cases, failures = [], [], []
           for path in sorted(glob.glob("build/test-results/test/*.xml")):
               suite = ET.parse(path).getroot()
-              t = int(suite.get("tests", 0))
-              f = int(suite.get("failures", 0))
-              e = int(suite.get("errors", 0))
-              s = int(suite.get("skipped", 0))
+              t, f = int(suite.get("tests", 0)), int(suite.get("failures", 0))
+              e, s = int(suite.get("errors", 0)), int(suite.get("skipped", 0))
               total += t; failed += f; errors += e; skipped += s
-              rows.append((suite.get("name"), t, f, e, s))
-          print("## Backend test results")
-          print()
-          print(f"Total: **{total}** | Passed: **{total - failed - errors - skipped}** | "
-                f"Failed: **{failed}** | Errors: **{errors}** | Skipped: **{skipped}**")
-          print()
-          print("| Class | Tests | Failures | Errors | Skipped |")
-          print("|---|---|---|---|---|")
-          for name, t, f, e, s in rows:
-              print(f"| {name} | {t} | {f} | {e} | {s} |")
+              classes.append((suite.get("name"), t, f, e, s, float(suite.get("time", 0))))
+              for tc in suite.findall("testcase"):
+                  bad = tc.find("failure") if tc.find("failure") is not None else tc.find("error")
+                  state = "FAILED" if bad is not None else ("SKIPPED" if tc.find("skipped") is not None else "passed")
+                  cases.append(f"{state} | {tc.get('classname')}.{tc.get('name')} | {float(tc.get('time', 0)):.2f}s")
+                  if bad is not None:
+                      failures.append(f"{tc.get('classname')}.{tc.get('name')}: {(bad.get('message') or '')[:300]}")
+          passed = total - failed - errors - skipped
+          head = (f"Total: {total} | Passed: {passed} | Failed: {failed} | "
+                  f"Errors: {errors} | Skipped: {skipped}")
+
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+              out.write("## Backend test results\n\n" + head + "\n\n")
+              out.write("| Class | Tests | Failures | Errors | Skipped | Time (s) |\n|---|---|---|---|---|---|\n")
+              for n, t, f, e, s, tm in classes:
+                  out.write(f"| {n} | {t} | {f} | {e} | {s} | {tm:.2f} |\n")
+
+          def annotate(level, title, lines):
+              msg = "\n".join(lines).replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+              print(f"::{level} title={title}::{msg}")
+
+          # Annotations are also readable through the GitHub API (check-runs/<id>/annotations),
+          # which lets the real numbers be copied into docs/testing/INFORME_DE_PRUEBAS.md.
+          annotate("notice", "Test totals", [head] + [
+              f"{n}: tests={t} failures={f} errors={e} skipped={s} time={tm:.2f}s"
+              for n, t, f, e, s, tm in classes])
+          annotate("notice", "Test cases", cases)
+          if failures:
+              annotate("error", "Failed tests", failures)
           PY
 
       - name: Upload test reports
