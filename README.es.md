@@ -155,6 +155,20 @@ npm run dev
 
 Más detalle en el README de cada proyecto: [backend](backend/README.es.md) · [frontend](frontend/README.es.md).
 
+## Calidad y pruebas
+
+[![CI](https://github.com/leandro-mc/trayectoria/actions/workflows/ci.yml/badge.svg)](https://github.com/leandro-mc/trayectoria/actions/workflows/ci.yml)
+
+El backend tiene pruebas unitarias (sin base de datos ni red) y pruebas de integración con **JUnit 5 + Testcontainers** (PostgreSQL real en un contenedor, por lo que **Docker debe estar corriendo**). Las pruebas nunca llaman a un proveedor de IA real.
+
+```bash
+cd backend
+./gradlew test      # solo las pruebas
+./gradlew build     # compila y corre las pruebas
+```
+
+El informe HTML queda en `backend/build/reports/tests/test/index.html`. En GitHub, el workflow [`CI`](.github/workflows/ci.yml) corre `./gradlew build` en cada push y pull request que toque `backend/`, y publica los reportes de pruebas como artefacto.
+
 ## Notas del repositorio
 
 Este repositorio se armó uniendo los antiguos `trayectoria-backend` y `trayectoria-web` (reescritos dentro de `backend/` y `frontend/`) para conservar el historial de ambos: `git log -- backend` y `git log -- frontend` muestran los commits propios de cada proyecto. Las antiguas ramas laterales (ya integradas) se conservan como `backend/develop` y `frontend/develop`.
