@@ -25,6 +25,7 @@ class JobOfferFlowIntegrationTest : BaseIntegrationTest() {
     @Test
     @DisplayName("company creates offer -> candidate applies -> company manages status")
     fun `full application flow`() {
+        // Verifies: REQ-JOB-001, REQ-JOB-002, REQ-JOB-005, REQ-APP-001, REQ-APP-003, REQ-APP-005, REQ-APP-006, REQ-APP-007
         val companyTok = companyToken("company@flow-test.com")
         val candidateTok = candidateToken("candidate@flow-test.com")
 
@@ -133,6 +134,7 @@ class JobOfferFlowIntegrationTest : BaseIntegrationTest() {
     @Test
     @DisplayName("candidate cannot apply to closed job offer")
     fun `apply to closed offer - returns 422`() {
+        // Verifies: REQ-APP-002
         val companyTok  = companyToken("company2@flow-test.com")
         val candidateTok = candidateToken("candidate2@flow-test.com")
 
@@ -174,6 +176,7 @@ class JobOfferFlowIntegrationTest : BaseIntegrationTest() {
     @Test
     @DisplayName("company cannot update status of another company's application")
     fun `company cannot manage other company applications`() {
+        // Verifies: REQ-APP-005
         val company1Token = companyToken("company3@flow-test.com")
         val company2Token = companyToken("company4@flow-test.com")
         val candidateTok  = candidateToken("candidate3@flow-test.com")

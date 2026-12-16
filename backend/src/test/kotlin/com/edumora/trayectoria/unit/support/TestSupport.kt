@@ -71,6 +71,11 @@ class FakeAiGenerationPort(
 
     data class Call(val systemPrompt: String, val userPrompt: String)
 
+    /** Queues answers that [generate] returns in order before falling back to [defaultText]. */
+    fun textAnswersOf(vararg answers: String) {
+        textAnswers.addAll(answers)
+    }
+
     val textCalls = mutableListOf<Call>()
     val jsonCalls = mutableListOf<Call>()
 

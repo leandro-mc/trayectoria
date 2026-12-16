@@ -21,6 +21,7 @@ class ImageProcessorTest {
 
     @Test
     fun `scales large images down keeping their proportions`() {
+        // Verifies: REQ-IMG-001
         val result = processor.process(sampleImage(2400, 1200, "jpeg"))
 
         assertEquals("image/jpeg", result.contentType)
@@ -31,6 +32,7 @@ class ImageProcessorTest {
 
     @Test
     fun `small images keep their size and transparency`() {
+        // Verifies: REQ-IMG-001
         val result = processor.process(sampleImage(60, 40, "png", alpha = true))
 
         assertEquals("image/png", result.contentType)
@@ -41,6 +43,7 @@ class ImageProcessorTest {
 
     @Test
     fun `turns a photo upright according to its EXIF orientation`() {
+        // Verifies: REQ-IMG-001
         // Orientation 6: stored sideways, to be shown rotated 90 degrees clockwise.
         val result = processor.process(withExifOrientation(sampleImage(80, 40, "jpeg"), 6))
 
@@ -51,6 +54,7 @@ class ImageProcessorTest {
 
     @Test
     fun `reads WebP`() {
+        // Verifies: REQ-IMG-001
         val webp = Base64.getDecoder().decode("UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA")
 
         assertEquals(1, decode(processor.process(webp).bytes).width)
@@ -58,6 +62,7 @@ class ImageProcessorTest {
 
     @Test
     fun `rejects files that are not images`() {
+        // Verifies: REQ-IMG-001
         assertThrows<BadRequestException> { processor.process("<script>alert(1)</script>".toByteArray()) }
         assertThrows<BadRequestException> { processor.process(ByteArray(0)) }
         assertThrows<BadRequestException> { processor.process(sampleImage(10, 10, "bmp")) }
@@ -65,6 +70,7 @@ class ImageProcessorTest {
 
     @Test
     fun `rejects files over the size limit`() {
+        // Verifies: REQ-IMG-001
         assertThrows<BadRequestException> { processor.process(ByteArray(ImageProcessor.MAX_BYTES + 1)) }
     }
 

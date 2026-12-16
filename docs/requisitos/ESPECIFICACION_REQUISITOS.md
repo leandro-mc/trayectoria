@@ -99,7 +99,7 @@ Este documento lista los requisitos **que el código del backend ya implementa**
 
 | ID | Descripción verificable | Prioridad | Origen |
 |---|---|---|---|
-| REQ-PROF-001 | Un candidato consulta y actualiza su propio perfil. | Media | `…/application/usecase/candidate/GetCandidateProfileUseCase.kt`, `UpdateCandidateProfileUseCase.kt`; `GET/PUT /v1/candidates/me` |
+| REQ-PROF-001 | Un candidato consulta y actualiza su propio perfil y agrega, lista y elimina su experiencia, educación e idiomas. | Media | `…/application/usecase/candidate/GetCandidateProfileUseCase.kt`, `UpdateCandidateProfileUseCase.kt`; `GET/PUT /v1/candidates/me`; `/v1/candidates/me/experience`, `/education`, `/languages` |
 | REQ-PROF-002 | Solo el dueño puede modificar o borrar sus entradas de experiencia y de educación; si no es suya se responde 403. | Alta | `…/application/usecase/candidate/WorkExperienceUseCase.kt`, `EducationUseCase.kt` |
 | REQ-PROF-003 | Un candidato no puede agregar el mismo idioma dos veces; se responde 409. | Baja | `…/application/usecase/candidate/CandidateLanguageUseCase.kt` |
 | REQ-PROF-004 | El perfil público de una empresa es visible sin autenticación, sin su email, y lista solo sus ofertas activas. | Media | `GetPublicProfileUseCase.company`; `GET /v1/companies/{id}` |
@@ -113,7 +113,7 @@ Este documento lista los requisitos **que el código del backend ya implementa**
 
 | ID | Descripción verificable | Prioridad | Origen |
 |---|---|---|---|
-| REQ-ERR-001 | Las excepciones de dominio se traducen a su código HTTP: `BadRequest` 400, `Unauthorized` 401, `Forbidden` 403, `NotFound` 404, `Conflict` 409, `UnprocessableEntity` 422 e `Internal` 500, con el cuerpo `ErrorResponse` (marca de tiempo, estado, error y mensaje). | Alta | `…/shared/exception/GlobalExceptionHandler.kt`, `Exceptions.kt`, `ErrorResponse.kt` |
+| REQ-ERR-001 | Las excepciones de dominio se traducen a su código HTTP: `BadRequest` 400, `Unauthorized` 401, `Forbidden` 403, `NotFound` 404, `Conflict` 409, `UnprocessableEntity` 422 e `Internal` 500, con el cuerpo `ErrorResponse` (marca de tiempo, estado, error y mensaje). `InternalException` no tiene handler propio: llega al handler general y el cliente recibe el mensaje genérico de REQ-ERR-002. | Alta | `…/shared/exception/GlobalExceptionHandler.kt`, `Exceptions.kt`, `ErrorResponse.kt` |
 | REQ-ERR-002 | Una excepción inesperada responde 500 con el mensaje genérico `An unexpected error occurred`, sin exponer el mensaje ni la clase de la excepción. | Alta | `GlobalExceptionHandler.handleGeneral` |
 | REQ-ERR-003 | Un fallo de validación de un DTO responde 400 con `Validation failed` y un detalle `campo: mensaje` por cada error. | Media | `GlobalExceptionHandler.handleValidation` |
 

@@ -46,6 +46,7 @@ class GeminiProviderTest {
 
     @Test
     fun `generate sends system and user prompts and returns the model text`() {
+        // Verifies: REQ-AI-007
         val (provider, server) = newProvider()
         server.expect(requestTo(url))
             .andExpect(method(HttpMethod.POST))
@@ -63,6 +64,7 @@ class GeminiProviderTest {
 
     @Test
     fun `generateJson enables JSON mode and strips markdown fences`() {
+        // Verifies: REQ-AI-007
         val (provider, server) = newProvider()
         server.expect(requestTo(url))
             .andExpect(jsonPath("$.generationConfig.responseMimeType").value("application/json"))
@@ -74,6 +76,7 @@ class GeminiProviderTest {
 
     @Test
     fun `joins multiple text parts of the answer`() {
+        // Verifies: REQ-AI-007
         val (provider, server) = newProvider()
         val body = """{"candidates":[{"content":{"parts":[{"text":"Hello, "},{"text":"world"}]}}]}"""
         server.expect(requestTo(url)).andRespond(withSuccess(body, MediaType.APPLICATION_JSON))
@@ -83,6 +86,7 @@ class GeminiProviderTest {
 
     @Test
     fun `a blocked prompt becomes an InternalException`() {
+        // Verifies: REQ-AI-007
         val (provider, server) = newProvider()
         server.expect(requestTo(url)).andRespond(
             withSuccess("""{"promptFeedback":{"blockReason":"SAFETY"}}""", MediaType.APPLICATION_JSON)
@@ -93,6 +97,7 @@ class GeminiProviderTest {
 
     @Test
     fun `an answer without text becomes an InternalException`() {
+        // Verifies: REQ-AI-007
         val (provider, server) = newProvider()
         server.expect(requestTo(url)).andRespond(
             withSuccess("""{"candidates":[{"finishReason":"MAX_TOKENS"}]}""", MediaType.APPLICATION_JSON)
@@ -103,6 +108,7 @@ class GeminiProviderTest {
 
     @Test
     fun `an HTTP error from Gemini becomes an InternalException`() {
+        // Verifies: REQ-AI-007
         val (provider, server) = newProvider()
         server.expect(requestTo(url)).andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS))
 
@@ -111,6 +117,7 @@ class GeminiProviderTest {
 
     @Test
     fun `without an API key it fails fast and never calls Gemini`() {
+        // Verifies: REQ-AI-007
         val (provider, server) = newProvider(apiKey = "")
 
         assertFailsWith<InternalException> { provider.generate("s", "u") }

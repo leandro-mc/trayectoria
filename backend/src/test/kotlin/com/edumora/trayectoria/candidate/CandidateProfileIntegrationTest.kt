@@ -27,6 +27,7 @@ class CandidateProfileIntegrationTest : BaseIntegrationTest() {
     @Test
     @DisplayName("GET /me returns profile after registration")
     fun `get profile - success`() {
+        // Verifies: REQ-PROF-001
         mockMvc.get("/v1/candidates/me") {
             header("Authorization", "Bearer $token")
         }.andExpect {
@@ -42,6 +43,7 @@ class CandidateProfileIntegrationTest : BaseIntegrationTest() {
     @Test
     @DisplayName("PUT /me updates profile fields")
     fun `update profile - success`() {
+        // Verifies: REQ-PROF-001
         mockMvc.put("/v1/candidates/me") {
             header("Authorization", "Bearer $token")
             contentType = MediaType.APPLICATION_JSON
@@ -66,6 +68,7 @@ class CandidateProfileIntegrationTest : BaseIntegrationTest() {
         @Test
         @DisplayName("POST adds experience, GET lists it")
         fun `add and list experience`() {
+            // Verifies: REQ-PROF-001
             // Agregar
             val result = mockMvc.post("/v1/candidates/me/experience") {
                 header("Authorization", "Bearer $token")
@@ -117,6 +120,7 @@ class CandidateProfileIntegrationTest : BaseIntegrationTest() {
         @Test
         @DisplayName("POST adds education, DELETE removes it")
         fun `add and delete education`() {
+            // Verifies: REQ-PROF-001
             val result = mockMvc.post("/v1/candidates/me/education") {
                 header("Authorization", "Bearer $token")
                 contentType = MediaType.APPLICATION_JSON
@@ -147,6 +151,7 @@ class CandidateProfileIntegrationTest : BaseIntegrationTest() {
         @Test
         @DisplayName("POST adds language, returns 409 on duplicate")
         fun `add language and reject duplicate`() {
+            // Verifies: REQ-PROF-001, REQ-PROF-003
             // Agregar idioma
             mockMvc.post("/v1/candidates/me/languages") {
                 header("Authorization", "Bearer $token")

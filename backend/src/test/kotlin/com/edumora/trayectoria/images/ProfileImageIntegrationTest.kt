@@ -30,6 +30,7 @@ class ProfileImageIntegrationTest : BaseIntegrationTest() {
     @Test
     @DisplayName("a candidate uploads a photo, it is served publicly and replaced by the next one")
     fun `avatar upload`() {
+        // Verifies: REQ-IMG-002
         val token = candidateToken()
 
         val first = upload("/v1/candidates/me/avatar", token, sampleImage(1200, 600, "png"))
@@ -60,6 +61,7 @@ class ProfileImageIntegrationTest : BaseIntegrationTest() {
     @Test
     @DisplayName("a company uploads its logo, which shows on its public profile")
     fun `logo upload`() {
+        // Verifies: REQ-IMG-002, REQ-PROF-004
         val token = companyToken()
 
         val result = upload("/v1/companies/me/logo", token, sampleImage(80, 80, "png", alpha = true))
@@ -86,6 +88,7 @@ class ProfileImageIntegrationTest : BaseIntegrationTest() {
     @Test
     @DisplayName("rejects non-images and the wrong role")
     fun `invalid uploads`() {
+        // Verifies: REQ-IMG-001, REQ-IMG-002
         val candidate = candidateToken()
 
         upload("/v1/candidates/me/avatar", candidate, "not an image".toByteArray())

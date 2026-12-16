@@ -26,6 +26,9 @@ import org.testcontainers.junit.jupiter.Testcontainers
  * de Spring entre clases de test para evitar contaminación de datos.
  *
  * IMPORTANTE: Docker debe estar corriendo antes de ejecutar los tests.
+ *
+ * Verifies: REQ-DATA-001 (al arrancar cada contexto corren las migraciones Flyway sobre PostgreSQL
+ * y Hibernate valida las entidades con ddl-auto=validate; si no coinciden, ninguna prueba arranca).
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 @AutoConfigureMockMvc

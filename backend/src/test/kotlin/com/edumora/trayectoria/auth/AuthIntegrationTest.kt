@@ -19,6 +19,7 @@ class AuthIntegrationTest : BaseIntegrationTest() {
         @Test
         @DisplayName("registers a new candidate and returns JWT tokens")
         fun `register candidate - success`() {
+            // Verifies: REQ-AUTH-001
             registerCandidate(
                 email     = "leandro@test.com",
                 firstName = "Leandro",
@@ -49,6 +50,7 @@ class AuthIntegrationTest : BaseIntegrationTest() {
         @Test
         @DisplayName("returns 409 when email is already registered")
         fun `register candidate - duplicate email`() {
+            // Verifies: REQ-AUTH-003
             val email = "duplicate@test.com"
             registerCandidate(email)
 
@@ -69,6 +71,7 @@ class AuthIntegrationTest : BaseIntegrationTest() {
         @Test
         @DisplayName("returns 400 when fields are invalid")
         fun `register candidate - validation failure`() {
+            // Verifies: REQ-AUTH-005
             mockMvc.post("/v1/auth/register/candidate") {
                 contentType = MediaType.APPLICATION_JSON
                 content = mapOf(
@@ -92,6 +95,7 @@ class AuthIntegrationTest : BaseIntegrationTest() {
         @Test
         @DisplayName("registers a new company and returns JWT tokens")
         fun `register company - success`() {
+            // Verifies: REQ-AUTH-002
             mockMvc.post("/v1/auth/register/company") {
                 contentType = MediaType.APPLICATION_JSON
                 content = mapOf(
@@ -115,6 +119,7 @@ class AuthIntegrationTest : BaseIntegrationTest() {
         @Test
         @DisplayName("returns tokens with valid credentials")
         fun `login - success`() {
+            // Verifies: REQ-AUTH-006
             val email = "logintest@test.com"
             registerCandidate(email)
 
@@ -135,6 +140,7 @@ class AuthIntegrationTest : BaseIntegrationTest() {
         @Test
         @DisplayName("returns 401 with wrong password")
         fun `login - wrong password`() {
+            // Verifies: REQ-AUTH-007
             val email = "wrongpass@test.com"
             registerCandidate(email)
 
@@ -153,6 +159,7 @@ class AuthIntegrationTest : BaseIntegrationTest() {
         @Test
         @DisplayName("returns 401 with non-existent email")
         fun `login - non-existent user`() {
+            // Verifies: REQ-AUTH-007
             mockMvc.post("/v1/auth/login") {
                 contentType = MediaType.APPLICATION_JSON
                 content = mapOf(
@@ -172,6 +179,7 @@ class AuthIntegrationTest : BaseIntegrationTest() {
         @Test
         @DisplayName("returns new tokens with valid refresh token")
         fun `refresh - success`() {
+            // Verifies: REQ-AUTH-010
             val result = registerCandidate("refresh@test.com")
             val refreshToken = result.extractField(objectMapper, "refreshToken")
 
@@ -188,6 +196,7 @@ class AuthIntegrationTest : BaseIntegrationTest() {
         @Test
         @DisplayName("returns 401 with invalid refresh token")
         fun `refresh - invalid token`() {
+            // Verifies: REQ-AUTH-011
             mockMvc.post("/v1/auth/refresh") {
                 contentType = MediaType.APPLICATION_JSON
                 content = mapOf("refreshToken" to "this.is.not.valid").toJson(objectMapper)

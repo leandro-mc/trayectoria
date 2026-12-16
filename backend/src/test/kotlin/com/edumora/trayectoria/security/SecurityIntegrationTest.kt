@@ -20,6 +20,7 @@ class SecurityIntegrationTest : BaseIntegrationTest() {
     @Test
     @DisplayName("protected endpoint returns 403 without token")
     fun `no token - returns 403`() {
+        // Verifies: REQ-ROLE-002
         mockMvc.get("/v1/candidates/me")
             .andExpect { status { isForbidden() } }
     }
@@ -27,6 +28,7 @@ class SecurityIntegrationTest : BaseIntegrationTest() {
     @Test
     @DisplayName("malformed Bearer token returns 403")
     fun `malformed token - returns 403`() {
+        // Verifies: REQ-ROLE-002, REQ-AUTH-009
         mockMvc.get("/v1/candidates/me") {
             header("Authorization", "Bearer this.is.fake.token")
         }.andExpect { status { isForbidden() } }
@@ -35,6 +37,7 @@ class SecurityIntegrationTest : BaseIntegrationTest() {
     @Test
     @DisplayName("COMPANY token cannot access CANDIDATE endpoints")
     fun `company cannot access candidate endpoints`() {
+        // Verifies: REQ-ROLE-001
         val token = companyToken()
 
         mockMvc.get("/v1/candidates/me") {
@@ -45,6 +48,7 @@ class SecurityIntegrationTest : BaseIntegrationTest() {
     @Test
     @DisplayName("CANDIDATE token cannot access COMPANY endpoints")
     fun `candidate cannot access company endpoints`() {
+        // Verifies: REQ-ROLE-001
         val token = candidateToken()
 
         mockMvc.get("/v1/companies/me") {
@@ -55,6 +59,7 @@ class SecurityIntegrationTest : BaseIntegrationTest() {
     @Test
     @DisplayName("CANDIDATE token cannot create job offers")
     fun `candidate cannot create job offers`() {
+        // Verifies: REQ-ROLE-001
         val token = candidateToken()
 
         mockMvc.post("/v1/job-offers") {
@@ -67,6 +72,7 @@ class SecurityIntegrationTest : BaseIntegrationTest() {
     @Test
     @DisplayName("COMPANY token cannot apply to job offers")
     fun `company cannot apply to job offers`() {
+        // Verifies: REQ-ROLE-001
         val token = companyToken()
 
         mockMvc.post("/v1/job-offers/1/apply") {
@@ -79,6 +85,7 @@ class SecurityIntegrationTest : BaseIntegrationTest() {
     @Test
     @DisplayName("public endpoints are accessible without authentication")
     fun `public endpoints - no auth required`() {
+        // Verifies: REQ-ROLE-003
         mockMvc.get("/v1/job-offers")
             .andExpect { status { isOk() } }
 

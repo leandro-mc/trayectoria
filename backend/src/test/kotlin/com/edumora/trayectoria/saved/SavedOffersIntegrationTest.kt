@@ -41,6 +41,7 @@ class SavedOffersIntegrationTest : BaseIntegrationTest() {
     @Test
     @DisplayName("save, check and unsave a job offer")
     fun `save and unsave offer`() {
+        // Verifies: REQ-SAVE-001
         // Guardar
         mockMvc.post("/v1/saved-offers/$offerId") {
             header("Authorization", "Bearer $candidateTok")

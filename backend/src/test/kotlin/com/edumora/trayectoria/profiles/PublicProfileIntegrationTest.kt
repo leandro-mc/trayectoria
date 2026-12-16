@@ -30,6 +30,7 @@ class PublicProfileIntegrationTest : BaseIntegrationTest() {
     @Test
     @DisplayName("anyone can see a company profile, without its e-mail")
     fun `company profile is public`() {
+        // Verifies: REQ-PROF-004
         val companyTok = companyToken()
         createOffer(companyTok)
         val companyId = idOfCompany(companyTok)
@@ -45,12 +46,14 @@ class PublicProfileIntegrationTest : BaseIntegrationTest() {
     @Test
     @DisplayName("the own-profile route stays restricted")
     fun `me is not public`() {
+        // Verifies: REQ-ROLE-001
         mockMvc.get("/v1/companies/me").andExpect { status { is4xxClientError() } }
     }
 
     @Test
     @DisplayName("a company sees only the candidates who applied to its offers")
     fun `candidate profile is limited to applicants`() {
+        // Verifies: REQ-ROLE-005
         val companyTok = companyToken()
         val otherCompanyTok = companyToken()
         val candidateTok = candidateToken()

@@ -44,6 +44,7 @@ class CloudinaryImageStorageTest {
 
     @Test
     fun `signs like the example in Cloudinary's documentation`() {
+        // Verifies: REQ-IMG-003
         val params = mapOf(
             "timestamp" to "1315060510",
             "public_id" to "sample_image",
@@ -55,6 +56,7 @@ class CloudinaryImageStorageTest {
 
     @Test
     fun `uploads a signed request and returns the secure url`() {
+        // Verifies: REQ-IMG-003
         val signature = CloudinaryImageStorage.sign(
             mapOf(
                 "invalidate" to "true", "overwrite" to "true",
@@ -86,6 +88,7 @@ class CloudinaryImageStorageTest {
 
     @Test
     fun `reports a rejected upload and keeps the previous picture`() {
+        // Verifies: REQ-IMG-003
         server.expect(requestTo("https://api.cloudinary.com/v1_1/my-cloud/image/upload"))
             .andRespond(withUnauthorizedRequest())
 
@@ -96,6 +99,7 @@ class CloudinaryImageStorageTest {
 
     @Test
     fun `is used only when the three keys are set`() {
+        // Verifies: REQ-IMG-003
         fun storageFor(cloud: String, key: String, secret: String) =
             ImageStorageConfig().imageStorage(RestClient.builder(), databaseImages, cloud, key, secret, "trayectoria")
 
