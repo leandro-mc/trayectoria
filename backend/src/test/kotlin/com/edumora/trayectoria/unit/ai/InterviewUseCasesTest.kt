@@ -63,6 +63,7 @@ class InterviewUseCasesTest {
 
     private val savedMessages = mutableListOf<InterviewMessageEntity>()
     private val savedInterviews = mutableListOf<SimulatedInterviewEntity>()
+    private var created: SimulatedInterviewEntity? = null
     private val validFeedback =
         """{"overallScore":8,"summary":"Good","strengths":["Clear"],"areasForImprovement":["Examples"],"recommendation":"YES","details":"d"}"""
 
@@ -74,12 +75,14 @@ class InterviewUseCasesTest {
         whenever(messageRepository.save(anyOf(InterviewMessageEntity()))).thenAnswer {
             val message = it.getArgument<InterviewMessageEntity>(0)
             savedMessages.add(message)
+            // What the database would hold afterwards: a saved message belongs to the created interview.
+            created?.messages?.add(message)
             message
         }
         whenever(interviewRepository.save(anyOf(SimulatedInterviewEntity()))).thenAnswer {
             val interview = it.getArgument<SimulatedInterviewEntity>(0)
             savedInterviews.add(interview)
-            interview
+            created ?: interview
         }
     }
 
@@ -102,22 +105,12 @@ class InterviewUseCasesTest {
     // ── StartInterviewUseCase ────────────────────────────────────────────────
 
     private fun prepareStart(): SimulatedInterviewEntity {
-        val created = SimulatedInterviewEntity(id = 10L, candidate = aCandidate(1L), jobOffer = anOffer(10L), status = "IN_PROGRESS")
+        val interview = SimulatedInterviewEntity(id = 10L, candidate = aCandidate(1L), jobOffer = anOffer(10L), status = "IN_PROGRESS")
+        created = interview
         whenever(candidateRepository.findByUserId(1L)).thenReturn(Optional.of(aCandidate(1L)))
         whenever(offerRepository.findByIdWithSkills(10L)).thenReturn(Optional.of(anOffer(10L, title = "Kotlin Developer")))
-        whenever(interviewRepository.save(anyOf(SimulatedInterviewEntity()))).thenAnswer {
-            savedInterviews.add(it.getArgument<SimulatedInterviewEntity>(0))
-            created
-        }
-        // What the database would hold afterwards: every saved message belongs to the interview.
-        whenever(messageRepository.save(anyOf(InterviewMessageEntity()))).thenAnswer {
-            val saved = it.getArgument<InterviewMessageEntity>(0)
-            savedMessages.add(saved)
-            created.messages.add(saved)
-            saved
-        }
-        whenever(interviewRepository.findByIdWithMessages(10L, 1L)).thenReturn(Optional.of(created))
-        return created
+        whenever(interviewRepository.findByIdWithMessages(10L, 1L)).thenReturn(Optional.of(interview))
+        return interview
     }
 
     @Test
