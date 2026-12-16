@@ -74,4 +74,15 @@ class ConfigurationFilesTest {
         assertNotNull(providerKey, "no *.ai.provider key found in application.yml")
         assertEquals("app.ai.provider", providerKey)
     }
+
+    @Test
+    @DisplayName("application-test.yml ships in the main resources with a literal JWT secret (Finding HAL-025)")
+    fun `test profile has a literal secret`() {
+        // Verifies: REQ-SEC-003
+        // Characterization test. See docs/testing/hallazgos.md, HAL-025.
+        val secret = load("application-test.yml").getProperty("jwt.secret")
+
+        assertNotNull(secret)
+        assertTrue(!secret.startsWith("\${"), "the test profile uses a literal secret")
+    }
 }

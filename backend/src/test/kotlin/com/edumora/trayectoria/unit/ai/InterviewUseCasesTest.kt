@@ -239,6 +239,19 @@ class InterviewUseCasesTest {
     }
 
     @Test
+    @DisplayName("a ninth candidate message is still accepted: the limit of eight is only a hint to the AI (Finding HAL-023)")
+    fun `message limit is not enforced`() {
+        // Verifies: REQ-INT-004
+        // Characterization test. See docs/testing/hallazgos.md, HAL-023.
+        interview(userTurns = 9)
+
+        val response = send.execute("ana@test.com", 10L, SendMessageRequest("one more"))
+
+        assertEquals("ASSISTANT", response.role)
+        assertTrue(ai.textCalls.single().userPrompt.contains("This should be your last question"))
+    }
+
+    @Test
     @DisplayName("an empty answer from the AI is saved as the assistant's message (Finding HAL-015)")
     fun `blank ai answer is stored`() {
         // Verifies: REQ-INT-003

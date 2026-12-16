@@ -1,6 +1,7 @@
 package com.edumora.trayectoria.unit.ai
 
 import com.edumora.trayectoria.application.usecase.ai.GenerateCurriculumUseCase
+import com.edumora.trayectoria.infrastructure.ai.prompts.CurriculumPrompts
 import com.edumora.trayectoria.infrastructure.persistence.entity.CandidateProfileEntity
 import com.edumora.trayectoria.infrastructure.persistence.entity.CurriculumContent
 import com.edumora.trayectoria.infrastructure.persistence.entity.GeneratedCurriculumEntity
@@ -211,5 +212,14 @@ class GenerateCurriculumUseCaseTest {
 
         assertTrue(ai.jsonCalls.isEmpty())
         assertTrue(saved.isEmpty())
+    }
+
+    @Test
+    @DisplayName("the prompt says 'never invent' but also asks for up to 3 skills inferred from the experience (Finding HAL-024)")
+    fun `prompt allows inferred skills`() {
+        // Verifies: REQ-AI-001
+        // Characterization test of the prompt text. See docs/testing/hallazgos.md, HAL-024.
+        assertTrue(CurriculumPrompts.systemPrompt().contains("never invent"))
+        assertTrue(CurriculumPrompts.userPrompt("job", "{}").contains("Add max 3 new skills inferred from experience"))
     }
 }
