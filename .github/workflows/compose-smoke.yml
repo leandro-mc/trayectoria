@@ -1,11 +1,14 @@
 name: Compose smoke test
 
 # Starts the whole stack exactly as the README tells people to, then checks it end to end.
+# Runs only for main (pushes and pull requests into it): it builds every image, so it is the
+# heaviest workflow and dev pushes skip it. Docker image builds are covered here, not separately.
 on:
   push:
     branches: [main]
     paths: ["backend/**", "frontend/**", "seed/**", "docker-compose.yml", ".github/workflows/compose-smoke.yml"]
   pull_request:
+    branches: [main]
     paths: ["backend/**", "frontend/**", "seed/**", "docker-compose.yml", ".github/workflows/compose-smoke.yml"]
   workflow_dispatch:
 
@@ -19,12 +22,13 @@ permissions:
 jobs:
   smoke:
     name: docker compose up and verify
+    if: github.event.pull_request.draft != true
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     env:
       API: http://localhost:8080/api
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Start the stack
         run: docker compose up -d --build
