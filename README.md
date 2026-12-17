@@ -136,7 +136,7 @@ TrayectorIA is a monorepo with two deployable apps: a **Next.js** client and a s
   <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/09-ci-cd-pipeline-dark.png">
   <img src="docs/architecture/09-ci-cd-pipeline.png" alt="CI/CD pipeline: three GitHub Actions workflows and the Vercel and Railway deploys" width="100%">
 </picture>
-<p align="center"><sub>Three workflows verify every push and pull request: **Backend CI** (Gradle build, JUnit 5 with Testcontainers, Docker image), **Frontend CI** (lint, type-check, API and demo builds with bundle checks, Docker image) and a **compose smoke test** (`docker compose up`, seed jobs, demo login). Deploys come from the Vercel and Railway Git integrations.</sub></p>
+<p align="center"><sub>Three workflows verify pushes and pull requests on `dev` and `main`: **Backend CI** (Gradle build and JUnit 5 with Testcontainers), **Frontend CI** (lint, type-check, and builds against an API and in demo mode with bundle checks) and, for `main` only, a **compose smoke test** (`docker compose up`, seed jobs, demo login), which also proves both Docker images build. Path filters, cancelled superseded runs and skipped drafts keep it cheap. Deploys come from the Vercel and Railway Git integrations.</sub></p>
 
 <sub>Diagrams made with [stack-diagram](https://github.com/caru-ini/stack-diagram); logos are trademarks of their owners. Light and dark versions are picked from your GitHub theme.</sub>
 

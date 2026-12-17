@@ -14,7 +14,7 @@ plus a tiny layer on top of its template: `gen.py` for placement helpers and an 
 | `06-auth-flow` | Login, route guard, Bearer JWT, 401 → refresh → retry |
 | `07-ai-flow` | CV generation and mock interviews behind `AiGenerationPort` |
 | `08-data-model` | The 20 tables created by Flyway V1–V3 |
-| `09-ci-cd-pipeline` | The three GitHub Actions workflows and how deploys relate to them |
+| `09-ci-cd-pipeline` | The GitHub Actions workflows (dev and main only) and how deploys relate to them |
 
 Each diagram exists as light and dark (`*-dark.png`); the README picks one with `prefers-color-scheme`.
 

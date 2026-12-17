@@ -136,7 +136,7 @@ TrayectorIA es un monorepo con dos aplicaciones desplegables: un cliente **Next.
   <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/09-ci-cd-pipeline-dark.png">
   <img src="docs/architecture/09-ci-cd-pipeline.png" alt="Pipeline CI/CD: tres workflows de GitHub Actions y los despliegues en Vercel y Railway" width="100%">
 </picture>
-<p align="center"><sub>Tres workflows verifican cada push y pull request: **Backend CI** (build con Gradle, JUnit 5 con Testcontainers, imagen Docker), **Frontend CI** (lint, tipos, builds con API y en modo demo con verificación del bundle, imagen Docker) y un **smoke test con Compose** (`docker compose up`, jobs de datos, login demo). Los despliegues vienen de las integraciones Git de Vercel y Railway.</sub></p>
+<p align="center"><sub>Tres workflows verifican los push y pull requests de `dev` y `main`: **Backend CI** (build con Gradle y JUnit 5 con Testcontainers), **Frontend CI** (lint, tipos y builds contra una API y en modo demo con verificación del bundle) y, solo para `main`, un **smoke test con Compose** (`docker compose up`, jobs de datos, login demo), que además comprueba que ambas imágenes Docker compilan. Los filtros por carpeta, la cancelación de runs obsoletos y saltar los borradores mantienen el gasto bajo. Los despliegues vienen de las integraciones Git de Vercel y Railway.</sub></p>
 
 <sub>Diagramas hechos con [stack-diagram](https://github.com/caru-ini/stack-diagram); los logos son marcas de sus propietarios. GitHub elige la versión clara u oscura según tu tema.</sub>
 
