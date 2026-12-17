@@ -221,7 +221,7 @@ More details in each project's README: [backend](backend/README.md) · [frontend
 
 ## Quality and testing
 
-[![CI](https://github.com/leandro-mc/trayectoria/actions/workflows/ci.yml/badge.svg)](https://github.com/leandro-mc/trayectoria/actions/workflows/ci.yml)
+[![Backend CI](https://github.com/leandro-mc/trayectoria/actions/workflows/ci.yml/badge.svg)](https://github.com/leandro-mc/trayectoria/actions/workflows/ci.yml)
 
 The backend has unit tests (no database, no network) and integration tests with **JUnit 5 + Testcontainers** (a real PostgreSQL in a container, so **Docker must be running**). The tests never call a real AI provider.
 
@@ -231,7 +231,7 @@ cd backend
 ./gradlew build     # compile and run the tests
 ```
 
-The HTML report is written to `backend/build/reports/tests/test/index.html`. On GitHub, the [`CI`](.github/workflows/ci.yml) workflow runs `./gradlew build` on every push and pull request touching `backend/`, and uploads the test reports as an artifact.
+The HTML report is written to `backend/build/reports/tests/test/index.html`. On GitHub, the [`Backend CI`](.github/workflows/ci.yml) workflow runs `./gradlew build` on every push and pull request touching `backend/`, and uploads the test reports as an artifact.
 
 Quality documentation (in Spanish; inspired by IEC 62304 / ISO 14971 practices, applied lightly to a personal project, and not a claim of regulatory compliance): [requirements](docs/requisitos/ESPECIFICACION_REQUISITOS.md), [traceability matrix](docs/trazabilidad/MATRIZ_TRAZABILIDAD.md), [risk analysis](docs/riesgos/ANALISIS_RIESGOS.md), [test plan](docs/testing/PLAN_DE_PRUEBAS.md), [test report](docs/testing/INFORME_DE_PRUEBAS.md) and [findings](docs/testing/hallazgos.md). Consistency between requirements, tests and the matrix is checked with `python3 scripts/check_traceability.py`.
 

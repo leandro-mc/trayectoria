@@ -221,7 +221,7 @@ Más detalle en el README de cada proyecto: [backend](backend/README.es.md) · [
 
 ## Calidad y pruebas
 
-[![CI](https://github.com/leandro-mc/trayectoria/actions/workflows/ci.yml/badge.svg)](https://github.com/leandro-mc/trayectoria/actions/workflows/ci.yml)
+[![Backend CI](https://github.com/leandro-mc/trayectoria/actions/workflows/ci.yml/badge.svg)](https://github.com/leandro-mc/trayectoria/actions/workflows/ci.yml)
 
 El backend tiene pruebas unitarias (sin base de datos ni red) y pruebas de integración con **JUnit 5 + Testcontainers** (PostgreSQL real en un contenedor, por lo que **Docker debe estar corriendo**). Las pruebas nunca llaman a un proveedor de IA real.
 
@@ -231,7 +231,7 @@ cd backend
 ./gradlew build     # compila y corre las pruebas
 ```
 
-El informe HTML queda en `backend/build/reports/tests/test/index.html`. En GitHub, el workflow [`CI`](.github/workflows/ci.yml) corre `./gradlew build` en cada push y pull request que toque `backend/`, y publica los reportes de pruebas como artefacto.
+El informe HTML queda en `backend/build/reports/tests/test/index.html`. En GitHub, el workflow [`Backend CI`](.github/workflows/ci.yml) corre `./gradlew build` en cada push y pull request que toque `backend/`, y publica los reportes de pruebas como artefacto.
 
 Documentación de calidad (inspirada en IEC 62304 / ISO 14971, aplicada de forma ligera; no constituye cumplimiento normativo): [requisitos](docs/requisitos/ESPECIFICACION_REQUISITOS.md), [matriz de trazabilidad](docs/trazabilidad/MATRIZ_TRAZABILIDAD.md), [análisis de riesgos](docs/riesgos/ANALISIS_RIESGOS.md), [plan de pruebas](docs/testing/PLAN_DE_PRUEBAS.md), [informe de pruebas](docs/testing/INFORME_DE_PRUEBAS.md) y [hallazgos](docs/testing/hallazgos.md). La coherencia entre requisitos, pruebas y matriz se comprueba con `python3 scripts/check_traceability.py`.
 

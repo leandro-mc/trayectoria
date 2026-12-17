@@ -8,9 +8,9 @@ Este informe recoge los resultados **reales** de la última ejecución completa.
 
 | Dato | Valor |
 |---|---|
-| Comando | `./gradlew build --no-daemon --console=plain` en `backend/` (el workflow `CI`), más `python3 scripts/check_traceability.py` |
+| Comando | `./gradlew build --no-daemon --console=plain` en `backend/` (el workflow `Backend CI`), más `python3 scripts/check_traceability.py` |
 | Dónde | GitHub Actions, `ubuntu-latest`, JDK 21 (Temurin), Docker del runner para Testcontainers |
-| Ejecución | run `49983989161` del workflow `CI` |
+| Ejecución | run `49983989161` del workflow `Backend CI` |
 | Commit | `15f7ddb` de la rama `feature/quality-hardening` |
 | Fecha | 2026-12-17 05:28 UTC (2026-12-16 23:28 hora de Costa Rica) |
 | Duración | `./gradlew build`: 2 min 1 s; el trabajo completo: 2 min 18 s |
