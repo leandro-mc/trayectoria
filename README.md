@@ -2,6 +2,8 @@
 
 > Leer en español: [README.es.md](README.es.md)
 
+[![Backend CI](https://github.com/leandro-mc/trayectoria/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/leandro-mc/trayectoria/actions/workflows/backend-ci.yml) [![Frontend CI](https://github.com/leandro-mc/trayectoria/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/leandro-mc/trayectoria/actions/workflows/frontend-ci.yml) [![Compose smoke test](https://github.com/leandro-mc/trayectoria/actions/workflows/compose-smoke.yml/badge.svg)](https://github.com/leandro-mc/trayectoria/actions/workflows/compose-smoke.yml)
+
 **AI-powered job networking platform** that connects candidates with companies. Candidates build a profile, get an AI-generated CV tailored to a job offer and practice mock interviews; companies publish offers and manage applications.
 
 This monorepo contains both halves of the project, with the full commit history of each one preserved:
@@ -66,15 +68,77 @@ The app running locally with its sample data (the interface is in Spanish; peopl
 
 ## Architecture
 
-```
-┌──────────────────────┐   HTTPS / JSON (JWT)   ┌────────────────────────────┐     ┌────────────┐
-│  frontend (Next.js)  │ ─────────────────────▶ │  backend (Spring Boot)     │ ──▶ │ PostgreSQL │
-│  :3000               │ ◀───────────────────── │  REST API · :8080/api      │ ◀── │   :5434    │
-└──────────────────────┘                        └─────────────┬──────────────┘     └────────────┘
-                                                              │
-                                                              ▼
-                                                        OpenAI or Gemini API (CV + interviews)
-```
+TrayectorIA is a monorepo with two deployable apps: a **Next.js** client and a stateless **Spring Boot** REST API backed by **PostgreSQL**, with a switchable AI provider. The diagrams follow the code in this repository and are generated from [`docs/architecture/src`](docs/architecture/src).
+
+### System overview
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/01-system-architecture-dark.png">
+  <img src="docs/architecture/01-system-architecture.png" alt="System architecture: candidates and companies, Next.js on Vercel, Spring Boot on Railway, PostgreSQL, AI providers and Cloudinary" width="100%">
+</picture>
+<p align="center"><sub>Candidates and companies use the Next.js app, which talks to a stateless API that owns PostgreSQL and brokers the AI providers.</sub></p>
+
+### Backend
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/04-backend-architecture-dark.png">
+  <img src="docs/architecture/04-backend-architecture.png" alt="Backend layers: web, application with use cases and output ports, infrastructure" width="100%">
+</picture>
+<p align="center"><sub>One class per use case. External services (LLM, image storage, voice) sit behind output ports; persistence goes through Spring Data repositories.</sub></p>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/07-ai-flow-dark.png">
+  <img src="docs/architecture/07-ai-flow.png" alt="AI features: CV generation and mock interviews behind AiGenerationPort with OpenAI and Gemini providers" width="100%">
+</picture>
+<p align="center"><sub>**AI features.** CV tailoring and mock interviews share one port; `AI_PROVIDER=openai|gemini` selects the adapter at startup.</sub></p>
+
+### Frontend
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/05-frontend-architecture-dark.png">
+  <img src="docs/architecture/05-frontend-architecture.png" alt="Frontend data flow and the demo-mode Axios adapter" width="100%">
+</picture>
+<p align="center"><sub>Feature modules with one data-flow path. In demo mode an Axios adapter replaces the network with an in-browser mock, so the app can be published for free.</sub></p>
+
+### Security
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/06-auth-flow-dark.png">
+  <img src="docs/architecture/06-auth-flow.png" alt="Authentication flow: login, route guard, Bearer JWT, refresh on 401" width="100%">
+</picture>
+<p align="center"><sub>Stateless JWT with role checks at the Next.js edge and in Spring Security; concurrent 401s share a single refresh.</sub></p>
+
+### Data model
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/08-data-model-dark.png">
+  <img src="docs/architecture/08-data-model.png" alt="Entity-relationship diagram of the 20 PostgreSQL tables" width="100%">
+</picture>
+<p align="center"><sub>20 tables created by Flyway migrations V1–V3. Dashed links are `ON DELETE SET NULL`; the rest cascade.</sub></p>
+
+### Deployment and environments
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/02-deployment-dark.png">
+  <img src="docs/architecture/02-deployment.png" alt="Deployment topology: GitHub monorepo to Vercel and Railway" width="100%">
+</picture>
+<p align="center"><sub>One monorepo, two deployables: `frontend/` on Vercel and `backend/` as a Docker image on Railway. `NEXT_PUBLIC_*` flags are baked in at build time.</sub></p>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/03-local-environment-dark.png">
+  <img src="docs/architecture/03-local-environment.png" alt="Local environment with Docker Compose: database, backend, frontend and seed jobs" width="100%">
+</picture>
+<p align="center"><sub>`docker compose up --build` starts the whole stack and loads fictional demo data.</sub></p>
+
+### CI/CD
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/09-ci-cd-pipeline-dark.png">
+  <img src="docs/architecture/09-ci-cd-pipeline.png" alt="CI/CD pipeline: three GitHub Actions workflows and the Vercel and Railway deploys" width="100%">
+</picture>
+<p align="center"><sub>Three workflows verify pushes and pull requests on `dev` and `main`: **Backend CI** (Gradle build and JUnit 5 with Testcontainers), **Frontend CI** (lint, type-check, and builds against an API and in demo mode with bundle checks) and, for `main` only, a **compose smoke test** (`docker compose up`, seed jobs, demo login), which also proves both Docker images build. Path filters, cancelled superseded runs and skipped drafts keep it cheap. Deploys come from the Vercel and Railway Git integrations.</sub></p>
+
+<sub>Diagrams made with [stack-diagram](https://github.com/caru-ini/stack-diagram); logos are trademarks of their owners. Light and dark versions are picked from your GitHub theme.</sub>
 
 ## Run with Docker (recommended)
 

@@ -1,0 +1,68 @@
+name: Frontend CI
+
+on:
+  push:
+    branches: [main, dev]
+    paths: ["frontend/**", ".github/workflows/frontend-ci.yml"]
+  pull_request:
+    branches: [main, dev]
+    paths: ["frontend/**", ".github/workflows/frontend-ci.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: frontend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  # Strings that exist only in the demo layer (see frontend/docs/demo-mode.md).
+  DEMO_MARKERS: "trayectoria-demo-state|demo\\.trayectoria\\.dev|estás viendo datos ficticios"
+
+jobs:
+  frontend:
+    name: Lint, type-check and build
+    if: github.event.pull_request.draft != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      # One install shared by every step below (a single job instead of three).
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run type-check
+
+      # The build fails on purpose when neither a real API URL nor demo mode is configured.
+      - name: Build against a real API
+        run: npm run build
+        env:
+          NEXT_PUBLIC_API_URL: https://api.example.com/api
+
+      # Demo mode is decided at build time, so the two bundles must differ accordingly.
+      - name: Production bundle contains no demo code
+        run: |
+          if grep -rlE --include='*.js' "$DEMO_MARKERS" .next; then
+            echo "::error::demo code leaked into the production bundle"; exit 1
+          fi
+
+      - name: Build the backend-less demo
+        run: |
+          rm -rf .next
+          npm run build
+        env:
+          NEXT_PUBLIC_DEMO_MODE: "true"
+
+      - name: Demo bundle contains the demo layer
+        run: |
+          grep -rlqE --include='*.js' "$DEMO_MARKERS" .next || { echo "::error::demo layer missing from the demo bundle"; exit 1; }

@@ -1,4 +1,4 @@
-name: CI
+name: Backend CI
 
 # Backend build and tests. The integration tests use Testcontainers (PostgreSQL),
 # which works on ubuntu-latest because the runner already ships with Docker.
@@ -29,8 +29,10 @@ concurrency:
 jobs:
   backend:
     name: Backend build and tests
+    # Draft pull requests are skipped to save runner minutes (same rule as on main).
+    if: github.event.pull_request.draft != true
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: backend
