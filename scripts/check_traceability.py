@@ -41,17 +41,21 @@ def tests_in_code() -> dict:
     """requirement ID -> set of 'Class#method' that reference it with `// Verifies:`."""
     found = {}
     for path in sorted(TESTS.rglob("*.kt")):
-        current_class = current_fun = None
+        cls = inner = fun = owner = None
         for line in path.read_text(encoding="utf-8").splitlines():
-            m = re.match(r"\s*(?:abstract |inner )?class (\w+)", line)
+            m = re.match(r"(?:abstract )?class (\w+)", line)
             if m:
-                current_class, current_fun = m.group(1), None
-            m = re.match(r"\s*fun `([^`]+)`\(", line) or re.match(r"\s*fun (\w+)\(", line)
+                cls, inner, fun = m.group(1), None, None
+            m = re.match(r"\s+inner class (\w+)", line)
             if m:
-                current_fun = m.group(1)
+                inner, fun = m.group(1), None
+            m = re.match(r"(\s*)fun `([^`]+)`\(", line) or re.match(r"(\s*)fun (\w+)\(", line)
+            if m:
+                fun = m.group(2)
+                owner = f"{cls}.{inner}" if (inner and len(m.group(1)) > 4) else cls
             m = re.search(r"Verifies: (.*?)(?: \(|$)", line)
             if m:
-                label = f"{current_class}#{current_fun}" if current_fun else str(current_class)
+                label = f"{owner}#{fun}" if fun else str(cls)
                 for rid in REQ_ID.findall(m.group(1)):
                     found.setdefault(rid, set()).add(label)
     return found
