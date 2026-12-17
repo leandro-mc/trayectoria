@@ -169,6 +169,8 @@ cd backend
 
 The HTML report is written to `backend/build/reports/tests/test/index.html`. On GitHub, the [`CI`](.github/workflows/ci.yml) workflow runs `./gradlew build` on every push and pull request touching `backend/`, and uploads the test reports as an artifact.
 
+Quality documentation (in Spanish; inspired by IEC 62304 / ISO 14971 practices, applied lightly to a personal project, and not a claim of regulatory compliance): [requirements](docs/requisitos/ESPECIFICACION_REQUISITOS.md), [traceability matrix](docs/trazabilidad/MATRIZ_TRAZABILIDAD.md), [risk analysis](docs/riesgos/ANALISIS_RIESGOS.md), [test plan](docs/testing/PLAN_DE_PRUEBAS.md), [test report](docs/testing/INFORME_DE_PRUEBAS.md) and [findings](docs/testing/hallazgos.md). Consistency between requirements, tests and the matrix is checked with `python3 scripts/check_traceability.py`.
+
 ## Repository notes
 
 This repository was built by merging the former `trayectoria-backend` and `trayectoria-web` repositories (rewritten into `backend/` and `frontend/`) so the history of both is kept: `git log -- backend` and `git log -- frontend` show each project's own commits. The former side branches (already merged) are preserved as `backend/develop` and `frontend/develop`.
